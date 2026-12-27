@@ -4,12 +4,12 @@ Halaman web untuk koordinator jadwal KBM SSC Padangsidimpuan. Repo ini hanya ber
 
 | Berkas | Isi |
 | :--- | :--- |
-| `index.html` | Halaman masuk dan tujuh menu |
+| `index.html` | Halaman masuk dan tujuh menu, termasuk formulir pengajar, luar kota, dan kelas |
 | `style.css` | Tampilan, termasuk untuk HP dan cetak |
 | `app.js` | Logika halaman |
-| `config.js` | Alamat server. **Hanya berkas ini yang perlu diubah.** |
+| `config.js` | Alamat server dan pilihan tata letak. **Hanya berkas ini yang perlu diubah.** |
 | `manifest.webmanifest`, `*.png` | Nama dan ikon saat dipasang di HP |
 
-Jangan menyimpan kode akses, nama pengajar, atau tautan spreadsheet di repo ini.
+Jangan menyimpan kode admin, nama pengajar, atau tautan spreadsheet di repo ini.
 
 Ikon menu memakai Bootstrap Icons (lisensi MIT).

@@ -14,9 +14,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.27-5" />
+  <link rel="stylesheet" href="style.css?v=2026.12.28-10" />
 </head>
-<body class="di-login">
+<body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
   <svg class="sprite" aria-hidden="true">
     <symbol id="i-bar-chart" viewBox="0 0 16 16"><path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z"/></symbol>
@@ -41,10 +41,14 @@
     <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></symbol>
     <symbol id="i-person-plus" viewBox="0 0 16 16"><path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H1s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C9.516 10.68 8.289 10 6 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/><path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5z"/></symbol>
     <symbol id="i-exclamation-triangle-fill" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></symbol>
+    <symbol id="i-check-lg" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></symbol>
+    <symbol id="i-three-dots" viewBox="0 0 16 16"><path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></symbol>
+    <symbol id="i-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></symbol>
+    <symbol id="i-x-lg" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></symbol>
   </svg>
-
-  <div id="loadingBar" class="loading-bar" role="status">Memproses data...</div>
-  <div id="toast" class="toast" role="status"></div>
 
   <!-- Halaman masuk -->
   <main id="loginPage" class="login-page">
@@ -53,21 +57,19 @@
       <h1 class="login-judul">Generator Jadwal KBM<br>SSC Padangsidimpuan</h1>
       <p class="login-tahun">Tahun 2026–2027</p>
 
-      <div id="loginIsian">
-        <label class="login-label" for="kodeInput">Kode Akses</label>
-        <div class="input-ikon">
-          <span class="input-ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="#i-lock"/></svg></span>
-          <input id="kodeInput" type="password" class="input" placeholder="Masukkan Kode Akses" autocomplete="current-password" aria-describedby="kodeNote" />
-        </div>
-        <div id="kodeNote" class="login-pesan" role="alert"></div>
-        <button type="submit" class="btn btn-primary login-tombol" id="btnKirimKode">Masuk</button>
-        <div id="loginServer" class="login-server" role="alert" hidden>
-          <strong id="loginServerJudul"></strong>
-          <span id="loginServerIsi"></span>
-          <div><button type="button" class="btn btn-outline btn-sm" id="btnCekServer">Coba Lagi</button></div>
-        </div>
+      <label class="login-label" for="kodeInput">Kode Admin</label>
+      <div class="input-ikon">
+        <span class="input-ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+        <input id="kodeInput" type="password" class="input" placeholder="Masukkan Kode Admin" autocomplete="current-password" aria-describedby="kodeNote" />
       </div>
-      <p id="loginMemuat" class="login-memuat" role="status">Memuat jadwal...</p>
+      <label class="login-ingat"><input type="checkbox" id="kodeIngat" /> Tetap masuk di perangkat ini</label>
+      <div id="kodeNote" class="login-pesan" role="alert"></div>
+      <button type="submit" class="btn btn-primary login-tombol" id="btnKirimKode">Masuk</button>
+      <div id="loginServer" class="login-server" role="alert" hidden>
+        <strong id="loginServerJudul"></strong>
+        <span id="loginServerIsi"></span>
+        <div><button type="button" class="btn btn-outline btn-sm" id="btnCekServer">Coba Lagi</button></div>
+      </div>
 
       <p class="login-versi" id="loginVersi"></p>
     </form>
@@ -78,83 +80,98 @@
       <svg class="logo-ssc" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SSC" viewBox="0 0 140 199"><path fill="#ADD036" d="M33.7 190.2C31.8 190.0 29.2 189.6 27.7 189.3C27.1 189.1 26.4 189.0 26.1 189.0C25.5 189.0 23.1 187.7 22.5 187.1C22.0 186.5 22.0 186.4 22.0 185.6C22.2 183.8 23.5 182.3 32.7 173.5C36.1 170.2 41.0 165.0 42.4 163.2C42.9 162.6 45.2 159.4 45.6 158.8C47.5 155.9 48.0 155.1 48.6 154.2C49.4 152.8 52.0 147.7 52.0 147.5C52.0 147.4 52.3 146.6 52.7 145.8C53.1 144.9 53.6 143.9 53.7 143.4C53.9 143.0 54.1 142.2 54.2 141.8C54.4 141.4 54.7 140.4 55.1 139.5C55.4 138.7 55.8 137.2 56.0 136.3C56.2 135.4 56.4 134.5 56.5 134.4C56.8 133.7 57.8 129.6 58.1 127.8C58.2 126.8 58.4 125.5 58.6 124.9C60.5 117.2 59.6 106.5 57.0 107.1C56.5 107.2 53.1 109.3 49.3 111.8C48.8 112.1 48.0 112.6 47.5 112.9C41.0 117.0 34.9 124.8 33.9 130.2C33.5 132.2 33.0 134.4 32.6 135.6C32.4 136.0 32.2 137.1 32.0 137.8C31.8 138.6 31.4 139.9 31.1 140.8C30.7 141.6 30.3 142.8 30.0 143.4C28.3 147.7 25.1 151.6 22.2 152.8C21.1 153.2 15.8 153.0 14.8 152.5C9.2 149.5 7.6 144.9 9.6 138.1C9.8 137.4 10.0 136.6 10.0 136.4C10.0 136.3 10.5 135.0 11.1 133.7C11.7 132.4 12.2 131.3 12.2 131.3C12.2 131.2 12.6 130.5 13.1 129.7C13.6 128.9 14.0 128.1 14.0 128.1C14.0 128.0 16.9 124.0 18.0 122.4C20.7 118.9 29.0 110.7 32.4 108.3C35.7 105.9 37.0 104.9 38.1 104.1C38.6 103.7 39.3 103.2 39.6 103.1C40.2 102.8 41.9 101.7 43.8 100.4C44.3 100.0 45.3 99.4 46.0 99.0C46.7 98.6 47.6 98.0 48.1 97.6C48.6 97.3 49.1 97.0 49.2 97.0C49.3 97.0 50.0 96.6 50.7 96.2C53.0 94.8 54.8 93.6 56.1 93.0C56.7 92.7 57.6 92.2 58.0 91.9C58.4 91.6 59.1 91.2 59.6 91.0C60.4 90.6 61.6 89.9 64.8 87.9C65.6 87.4 66.3 87.0 66.4 87.0C66.4 87.0 67.1 86.6 67.9 86.1C68.7 85.6 69.4 85.2 69.4 85.2C69.5 85.2 70.1 84.8 70.8 84.4C71.5 83.9 73.1 82.9 74.2 82.2C78.1 79.7 78.5 79.4 84.6 74.8C89.1 71.3 94.5 66.2 96.0 64.0C96.2 63.7 96.7 63.0 97.1 62.5C97.5 62.0 97.9 61.4 98.0 61.2C98.1 61.0 98.4 60.5 98.7 60.0C99.4 59.0 102.0 53.8 102.0 53.5C102.0 53.3 102.2 52.7 102.4 52.1C104.0 48.0 104.3 45.8 104.0 40.4C103.7 35.9 102.9 34.0 99.9 31.5C98.4 30.2 97.6 29.0 96.6 26.9C95.1 23.4 97.1 16.7 101.0 12.6C103.6 9.8 107.6 8.4 111.4 9.0C115.8 9.6 119.2 14.9 120.0 22.2C120.6 28.8 120.2 39.3 119.2 43.0C118.9 44.0 118.5 45.4 118.3 46.2C117.9 48.1 117.1 50.6 116.6 51.6C116.4 52.1 116.1 52.8 116.0 53.2C115.9 53.7 115.5 54.7 115.0 55.6C114.6 56.4 114.1 57.4 114.0 57.8C113.9 58.1 113.4 59.0 113.0 59.7C112.6 60.5 112.2 61.3 112.1 61.6C111.9 61.9 111.4 62.8 110.9 63.5C110.4 64.3 109.9 65.2 109.7 65.6C106.6 71.3 97.8 80.9 91.7 85.2C90.0 86.4 88.7 87.7 88.4 88.4C87.9 89.6 88.4 97.2 89.4 103.0C89.7 104.9 90.0 106.9 90.1 107.6C90.1 108.2 90.3 109.1 90.4 109.6C90.5 110.0 90.7 110.8 90.8 111.2C90.8 111.6 91.1 112.9 91.3 114.0C91.6 115.1 91.9 116.8 92.0 117.6C92.2 119.0 92.6 121.2 93.3 123.8C93.5 124.5 93.8 125.9 93.9 126.8C94.2 128.5 94.6 130.5 95.3 133.0C95.5 133.6 95.8 134.9 96.0 136.0C96.2 137.1 96.6 138.8 96.9 139.8C97.2 140.9 97.7 142.6 97.9 143.6C98.1 144.6 98.6 146.4 99.1 147.6C99.5 148.8 99.9 150.3 100.1 150.9C100.2 151.5 100.7 152.8 101.1 153.7C101.6 154.6 102.0 155.6 102.1 155.8C102.4 156.9 104.1 158.7 105.3 159.3C106.7 159.9 107.3 160.0 110.8 160.1C114.2 160.2 115.0 160.3 117.6 160.9C118.8 161.1 119.5 161.4 120.5 162.0C121.3 162.5 122.1 163.0 122.4 163.1C123.1 163.4 125.3 165.4 126.5 166.7C129.8 170.5 132.2 176.9 130.8 178.5C130.2 179.1 129.5 179.2 115.4 179.2C98.6 179.2 96.9 179.0 94.2 177.5C94.0 177.3 93.6 177.1 93.3 177.1C90.8 176.3 86.9 171.5 85.9 168.1C85.7 167.4 85.3 165.8 84.9 164.7C84.5 163.1 84.3 162.0 84.1 159.8C83.8 156.6 83.5 154.3 83.3 153.0C83.3 152.5 83.2 150.1 83.2 147.7C83.2 142.5 83.0 139.2 82.5 136.9C82.3 136.0 82.1 134.9 82.1 134.4C81.9 133.0 81.1 131.6 80.0 130.8C77.6 129.0 74.1 130.5 71.9 134.3C71.0 136.0 70.0 137.9 70.0 138.1C70.0 138.2 69.6 139.1 69.2 140.1C68.7 141.1 68.2 142.4 68.0 143.1C67.8 143.7 67.3 145.3 66.9 146.5C66.5 147.7 66.1 149.4 65.9 150.1C65.8 150.9 65.6 151.6 65.5 151.8C65.2 152.4 64.1 156.3 64.0 157.5C63.9 158.2 63.7 159.1 63.6 159.5C62.9 161.6 62.2 164.9 62.0 166.5C61.9 167.5 61.7 168.8 61.5 169.4C60.9 171.6 60.3 174.4 60.0 176.3C59.7 178.1 59.3 179.4 58.2 182.4C57.3 184.7 52.3 188.1 48.9 188.8C42.0 190.2 38.3 190.5 33.7 190.2ZM38.9 92.6C38.8 92.3 39.0 92.1 39.5 91.7C39.9 91.4 40.8 90.6 41.5 89.9C42.2 89.3 43.3 88.3 43.9 87.8C44.5 87.3 45.4 86.6 45.9 86.2C46.9 85.2 51.5 81.6 52.3 81.0C53.3 80.3 60.6 73.8 62.3 72.0C63.1 71.3 66.1 68.5 68.1 66.7C69.1 65.9 70.1 64.7 72.9 61.4C73.3 60.9 73.8 60.2 73.9 59.9C74.0 59.7 74.5 59.0 74.9 58.5C75.3 58.0 75.8 57.3 75.9 57.0C76.0 56.7 76.3 55.7 76.7 54.8C77.7 52.5 77.7 50.0 76.7 48.6C75.9 47.3 76.5 46.8 77.6 47.9C78.1 48.3 78.7 48.8 79.1 49.0C80.6 50.1 83.3 54.4 83.8 56.7C84.0 57.6 84.0 60.9 83.8 61.8C83.0 65.5 78.6 70.7 73.3 74.3C72.9 74.5 71.9 75.2 71.1 75.8C70.2 76.4 69.4 76.9 69.2 76.9C69.1 77.0 68.4 77.4 67.7 77.9C67.0 78.3 66.0 78.9 65.6 79.1C65.1 79.3 64.2 79.8 63.6 80.2C63.0 80.7 62.4 81.0 62.3 81.0C62.2 81.0 61.8 81.2 61.5 81.4C60.9 81.8 59.9 82.3 55.2 84.7C52.7 86.1 48.4 88.4 48.2 88.5C48.1 88.6 47.8 88.8 47.4 88.9C47.0 89.0 46.1 89.5 45.3 90.0C44.6 90.5 43.7 90.9 43.3 91.0C43.0 91.1 42.2 91.5 41.5 92.0C40.1 92.8 39.1 93.1 38.9 92.6Z"/><path fill="#FACB12" d="M32.9 78.7C32.8 78.6 32.9 78.3 33.1 78.0C33.3 77.8 34.1 76.6 34.9 75.4C35.7 74.3 36.8 72.8 37.3 72.3C37.8 71.7 38.7 70.6 39.3 69.7C39.9 68.8 40.9 67.6 41.4 67.1C41.9 66.5 42.7 65.5 43.2 64.8C43.8 64.0 44.6 63.0 45.0 62.6C45.4 62.1 46.2 61.1 46.8 60.4C52.8 53.1 58.2 48.4 62.1 46.8C62.4 46.7 63.5 46.2 64.4 45.8C66.8 44.8 70.3 44.6 72.1 45.5C74.5 46.6 75.9 48.8 75.9 51.2C75.8 53.7 73.7 58.5 72.6 58.5C72.3 58.5 71.9 58.1 71.8 57.7C71.6 57.1 70.2 55.7 69.4 55.4C67.9 54.8 62.3 55.7 61.8 56.5C61.7 56.6 61.2 56.8 60.6 57.0C58.0 57.9 51.8 62.2 46.2 67.1C45.6 67.6 44.0 69.0 42.6 70.2C41.3 71.3 39.6 72.9 38.8 73.6C38.1 74.3 37.2 75.1 36.9 75.3C36.6 75.6 35.6 76.4 34.7 77.3C33.6 78.3 33.0 78.8 32.9 78.7Z"/></svg>
       <div class="navbar-judul">
         <strong>Generator Jadwal KBM</strong>
-        <span>SSC Padangsidimpuan · Tahun 2026–2027</span>
+        <span class="navbar-sub">SSC Padangsidimpuan · Tahun 2026–2027</span>
       </div>
-      <button class="navbar-tombol navbar-keluar tombol-keluar"><svg class="ikon" aria-hidden="true"><use href="#i-box-arrow-right"/></svg> Keluar</button>
-      <button class="navbar-tombol navbar-menu" id="btnMenu" aria-label="Menu" aria-expanded="false" aria-controls="sidebar"><svg class="ikon" aria-hidden="true"><use href="#i-list"/></svg></button>
+      <div id="status" class="status" role="status"><span class="status-tanda" aria-hidden="true"></span><span id="statusTeks"></span></div>
+      <button class="navbar-tombol navbar-keluar tombol-keluar" title="Keluar"><svg class="ikon" aria-hidden="true"><use href="#i-box-arrow-right"/></svg><span>Keluar</span></button>
+      <button class="navbar-tombol navbar-menu tombol-menu" aria-label="Menu" aria-expanded="false" aria-controls="sidebar"><svg class="ikon" aria-hidden="true"><use href="#i-list"/></svg></button>
+      <div id="garisProses" class="garis-proses" aria-hidden="true"></div>
     </header>
 
-    <!-- Sidebar Navigasi 7 Menu -->
+    <!-- Menu utama. Bentuknya mengikuti tata letak yang dipilih di config.js. -->
     <div class="sidebar-latar" id="sidebarLatar"></div>
-    <aside class="sidebar" id="sidebar">
-      <nav class="nav-list" id="navList" aria-label="Menu utama">
-        <button class="nav-btn active" data-menu="matriks">
-          <svg class="ikon" aria-hidden="true"><use href="#i-calendar3"/></svg> Matriks Jadwal
-          <span id="badgeKonflik" class="nav-badge ok">0</span>
-        </button>
-        <button class="nav-btn" data-menu="dashboard">
-          <svg class="ikon" aria-hidden="true"><use href="#i-speedometer2"/></svg> Dashboard Ringkasan
-        </button>
-        <button class="nav-btn" data-menu="luarkota">
-          <svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Tugas Luar Kota
-        </button>
-        <button class="nav-btn" data-menu="pengganti">
-          <svg class="ikon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg> Pengajar Pengganti
-        </button>
-        <button class="nav-btn" data-menu="pengajar">
-          <svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Master Pengajar
-        </button>
-        <button class="nav-btn" data-menu="kurikulum">
-          <svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Kurikulum Kelas
-        </button>
-        <button class="nav-btn" data-menu="ekspor">
-          <svg class="ikon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ekspor &amp; Arsip WA
-        </button>
-      </nav>
+    <nav class="sidebar" id="sidebar" aria-label="Menu utama">
+      <div class="nav-list">
+          <button class="nav-btn" data-menu="matriks">
+            <svg class="ikon" aria-hidden="true"><use href="#i-calendar3"/></svg><span class="teks-panjang">Matriks Jadwal</span><span class="teks-pendek">Jadwal</span>
+            <span id="badgeKonflik" class="nav-badge" hidden></span>
+          </button>
+          <button class="nav-btn" data-menu="dashboard">
+            <svg class="ikon" aria-hidden="true"><use href="#i-speedometer2"/></svg><span class="teks-panjang">Dashboard Ringkasan</span><span class="teks-pendek">Ringkasan</span>
+          </button>
+          <button class="nav-btn" data-menu="luarkota">
+            <svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg><span class="teks-panjang">Tugas Luar Kota</span><span class="teks-pendek">Luar Kota</span>
+          </button>
+          <button class="nav-btn" data-menu="pengganti">
+            <svg class="ikon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg><span class="teks-panjang">Pengajar Pengganti</span><span class="teks-pendek">Pengganti</span>
+          </button>
+          <button class="nav-btn nav-lainnya tombol-menu" aria-expanded="false" aria-controls="navSisa">
+            <svg class="ikon" aria-hidden="true"><use href="#i-three-dots"/></svg><span class="teks-pendek">Lainnya</span>
+          </button>
+        <div class="nav-sisa" id="navSisa">
+          <button class="nav-btn" data-menu="pengajar">
+            <svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg><span class="teks-panjang">Master Pengajar</span><span class="teks-pendek">Pengajar</span>
+          </button>
+          <button class="nav-btn" data-menu="kurikulum">
+            <svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg><span class="teks-panjang">Kelas dan Materi</span><span class="teks-pendek">Kelas</span>
+          </button>
+          <button class="nav-btn" data-menu="ekspor">
+            <svg class="ikon" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="teks-panjang">Ekspor &amp; Arsip WA</span><span class="teks-pendek">Ekspor</span>
+          </button>
+          <button class="nav-btn nav-keluar tombol-keluar"><svg class="ikon" aria-hidden="true"><use href="#i-box-arrow-right"/></svg><span>Keluar</span></button>
+        </div>
+      </div>
 
       <div class="sidebar-footer">
         <div><strong>Jarak materi:</strong> minimal 4 hari</div>
-        <div><strong>Tugas Nias:</strong> Kamis libur otomatis</div>
         <div><span class="contoh-merah"></span> Bentrok atau jadwal sama</div>
       </div>
-      <div class="menu-keluar"><button class="nav-btn tombol-keluar"><svg class="ikon" aria-hidden="true"><use href="#i-box-arrow-right"/></svg> Keluar</button></div>
-    </aside>
+    </nav>
 
     <!-- Konten Utama -->
     <div class="main-area">
       <header class="page-head">
         <div class="page-head-teks">
-          <h2 id="pageTitle">Matriks Jadwal KBM</h2>
-          <p id="pageSub">Susun otomatis tanpa bentrok pengajar, ruangan, luar kota, maupun materi berulang kurang dari 4 hari.</p>
+          <h2 id="pageTitle">Matriks Jadwal</h2>
+          <p id="pageSub"></p>
         </div>
 
         <div class="page-head-aksi">
-          <div class="field-group pekan">
-            <label class="field-label" for="periodeInput">Pekan (Senin)</label>
-            <input type="date" id="periodeInput" class="input" />
+          <div class="pekan" role="group" aria-label="Pekan yang ditampilkan">
+            <button class="pekan-geser" id="btnPekanLalu" aria-label="Pekan sebelumnya"><svg class="ikon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <label class="pekan-tanggal">
+              <span class="pekan-label">Pekan</span>
+              <span id="pekanTeks" class="pekan-teks"></span>
+              <input type="date" id="periodeInput" aria-label="Pilih tanggal dalam pekan yang ingin dibuka" />
+            </label>
+            <button class="pekan-geser" id="btnPekanDepan" aria-label="Pekan berikutnya"><svg class="ikon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
           </div>
-          <button class="btn btn-outline" id="btnMuat"><svg class="ikon" aria-hidden="true"><use href="#i-arrow-clockwise"/></svg> Muat Ulang</button>
-          <button class="btn btn-primary" id="btnGenerate"><svg class="ikon" aria-hidden="true"><use href="#i-magic"/></svg> Generate Otomatis</button>
+          <button class="btn btn-outline btn-ikon" id="btnMuat" title="Ambil data terbaru dari Google Sheets" aria-label="Muat ulang data"><svg class="ikon" aria-hidden="true"><use href="#i-arrow-clockwise"/></svg></button>
+          <button class="btn btn-primary" id="btnGenerate"><svg class="ikon" aria-hidden="true"><use href="#i-magic"/></svg><span>Generate Otomatis</span></button>
         </div>
       </header>
 
       <main class="content">
-        <!-- 1. MATRIKS JADWAL -->
-        <section id="panel-matriks" class="menu-panel active">
-          <div id="printTitle" class="print-title"></div>
-          <div id="matriksBanner" class="banner banner-ok no-print">
-            Memuat data jadwal...
-          </div>
+        <p id="menungguData" class="menunggu" role="status"></p>
 
-          <div class="card alat no-print">
-            <div class="segmented" role="group" aria-label="Mode tampilan">
-              <button id="modePengajarBtn" class="active" data-mode="pengajar">Mode Pengajar</button>
-              <button id="modeSiswaBtn" data-mode="siswa">Mode Siswa</button>
-            </div>
-            <span class="muted alat-teks">Klik sel mana pun untuk mengubahnya. Sel <strong class="teks-merah">merah</strong> menandakan bentrok atau materi berulang kurang dari 4 hari.</span>
+        <!-- 1. MATRIKS JADWAL -->
+        <section id="panel-matriks" class="menu-panel">
+          <div id="printTitle" class="print-title"></div>
+          <div class="pesan no-print" data-pesan="matriks" hidden></div>
+
+          <div class="alat no-print">
+            <p id="matriksBanner" class="ringkas" role="status"></p>
             <div class="alat-tombol">
-              <button class="btn btn-outline" id="btnPrintMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg> Cetak / PDF</button>
-              <button class="btn btn-outline" id="btnSyncFromMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Sinkron ke Sheets</button>
+              <div class="segmented" role="group" aria-label="Bentuk tampilan">
+                <button data-tampilan="pekan" aria-pressed="false">Sepekan</button>
+                <button data-tampilan="hari" aria-pressed="false">Per hari</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Isi yang ditampilkan">
+                <button id="modePengajarBtn" data-mode="pengajar" aria-pressed="false">Pengajar</button>
+                <button id="modeSiswaBtn" data-mode="siswa" aria-pressed="false">Siswa</button>
+              </div>
+              <button class="btn btn-outline" id="btnPrintMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak / PDF</span></button>
+              <button class="btn btn-outline" id="btnSyncFromMatrix" title="Tampilkan pekan ini di tab JADWAL_SISWA dan JADWAL_PENGAJAR"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg><span>Sinkron ke Sheets</span></button>
             </div>
           </div>
 
@@ -166,17 +183,19 @@
             </table>
           </div>
 
-          <div class="card no-print" id="conflictDetailCard" style="display:none;">
+          <div id="papanHari" class="papan no-print"></div>
+
+          <div class="card no-print" id="conflictDetailCard" hidden>
             <div class="card-header">
               <div>
-                <div class="card-title teks-merah"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Daftar Bentrok / Jadwal Sama (Wajib Dihindari)</div>
-                <div class="card-sub">Klik slotnya untuk memperbaiki, atau kosongkan lalu jalankan Generate Otomatis.</div>
+                <div class="card-title teks-merah"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Daftar Bentrok</div>
+                <div class="card-sub">Klik salah satu untuk membuka slotnya.</div>
               </div>
             </div>
             <div id="conflictList"></div>
           </div>
 
-          <div class="card no-print" id="shortageCard" style="display:none;">
+          <div class="card no-print" id="shortageCard" hidden>
             <div class="card-header">
               <div>
                 <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Sesi yang Belum Terjadwal</div>
@@ -189,6 +208,7 @@
 
         <!-- 2. DASHBOARD RINGKASAN -->
         <section id="panel-dashboard" class="menu-panel">
+          <div class="pesan" data-pesan="dashboard" hidden></div>
           <div class="kpi-grid" id="dashboardKpis"></div>
 
           <div class="grid-2">
@@ -223,50 +243,19 @@
 
         <!-- 3. TUGAS LUAR KOTA -->
         <section id="panel-luarkota" class="menu-panel">
-          <div class="banner banner-warn">
-            <span><strong>Aturan Kunci Otomatis:</strong> Sipirok mengunci Senin s.d. Kamis · Panyabungan mengunci Jumat s.d. Sabtu · <strong>Nias mengunci Kamis (libur penuh), Jumat, dan Sabtu.</strong></span>
-          </div>
-
+          <div class="pesan" data-pesan="luarkota" hidden></div>
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Tambah Penugasan Luar Kota</div>
-                <div class="card-sub">Hanya pengajar yang memiliki izin kota tujuan yang dapat dijadwalkan.</div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Penugasan Pekan Ini</div>
+                <div class="card-sub">Ketuk hari untuk menambah atau melepasnya, langsung tersimpan. Hari berwarna hijau berarti pengajar sedang di luar kota.</div>
               </div>
-            </div>
-            <div class="form-row">
-              <div class="field-group">
-                <label class="field-label" for="lkGuru">Pengajar</label>
-                <select id="lkGuru" class="select" style="min-width:210px;"></select>
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="lkKota">Kota Tujuan</label>
-                <select id="lkKota" class="select" style="min-width:160px;">
-                  <option value="Sipirok">Sipirok (Sen–Kam)</option>
-                  <option value="Panyabungan">Panyabungan (Jum–Sab)</option>
-                  <option value="Nias">Nias (Jum–Sab + Libur Kamis)</option>
-                </select>
-              </div>
-              <button class="btn btn-primary" id="btnAddLk">Tambahkan &amp; Kunci Hari</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-lock"/></svg> Matriks Penguncian Luar Kota Pekan Aktif</div>
-                <div class="card-sub">Daftar pengajar yang sedang bertugas di luar kota Padangsidimpuan</div>
-              </div>
+              <button class="btn btn-primary btn-sm" id="btnOpenAddLk"><svg class="ikon" aria-hidden="true"><use href="#i-plus-lg"/></svg> Tambah Tugas</button>
             </div>
             <div class="table-wrap">
               <table class="data-table" id="lkTable">
                 <thead>
-                  <tr>
-                    <th>Pengajar</th>
-                    <th>Kota</th>
-                    <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th>
-                    <th>Aksi</th>
-                  </tr>
+                  <tr><th>Pengajar</th><th>Kota</th><th>Hari Tugas</th><th>Aksi</th></tr>
                 </thead>
                 <tbody></tbody>
               </table>
@@ -276,6 +265,7 @@
 
         <!-- 4. PENGAJAR PENGGANTI (INVAL) -->
         <section id="panel-pengganti" class="menu-panel">
+          <div class="pesan" data-pesan="pengganti" hidden></div>
           <div class="card">
             <div class="card-header">
               <div>
@@ -343,16 +333,17 @@
 
         <!-- 5. MASTER PENGAJAR -->
         <section id="panel-pengajar" class="menu-panel">
+          <div class="pesan" data-pesan="pengajar" hidden></div>
           <div class="card">
             <div class="card-header">
               <div>
                 <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Data Master Pengajar &amp; Hak Akses Lokasi</div>
-                <div class="card-sub">Ubah sakelar izin secara langsung. Perubahan tersimpan ke tab MST_PENGAJAR.</div>
+                <div class="card-sub">Sakelar izin langsung tersimpan. Klik Edit untuk mengubah mapel, kelas yang boleh dimasuki, batas sesi, atau status aktif.</div>
               </div>
               <button class="btn btn-primary btn-sm" id="btnOpenAddTeacher"><svg class="ikon" aria-hidden="true"><use href="#i-person-plus"/></svg> Tambah Pengajar</button>
             </div>
             <div class="table-wrap">
-              <table class="data-table" id="teacherTable">
+              <table class="data-table jadi-kartu" id="teacherTable">
                 <thead>
                   <tr>
                     <th>Inisial</th>
@@ -362,7 +353,8 @@
                     <th>Panyabungan</th>
                     <th>Nias</th>
                     <th>SMAS NI</th>
-                    <th>Batas / Minggu</th>
+                    <th>Batas Sesi</th>
+                    <th>Aksi</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -371,53 +363,54 @@
           </div>
         </section>
 
-        <!-- 6. KURIKULUM KELAS -->
+        <!-- 6. KELAS DAN MATERI -->
         <section id="panel-kurikulum" class="menu-panel">
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Daftar 16 Grup Kelas &amp; Ruangan</div>
-                  <div class="card-sub">Memantau ruangan bersama agar tidak terjadi bentrok fisik</div>
-                </div>
+          <div class="pesan" data-pesan="kurikulum" hidden></div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Daftar Kelas</div>
+                <div class="card-sub">Klik Edit untuk mengubah ruangan, jam masuk, jumlah sesi, atau materi kelas.</div>
               </div>
-              <div class="table-wrap">
-                <table class="data-table" id="kelasTable">
-                  <thead>
-                    <tr><th>Grup</th><th>Program</th><th>Ruangan</th><th>Lokasi</th><th>Materi Kurikulum</th></tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
+              <button class="btn btn-primary btn-sm" id="btnOpenAddKelas"><svg class="ikon" aria-hidden="true"><use href="#i-plus-lg"/></svg> Tambah Kelas</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="kelasTable">
+                <thead>
+                  <tr><th>Kelas</th><th>Program</th><th>Ruangan</th><th>Jadwal Masuk</th><th>Materi</th><th>Aksi</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-clock"/></svg> Jam Sesi per Hari</div>
+                <div class="card-sub">Diambil dari tab MST_WAKTU</div>
               </div>
             </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-clock"/></svg> Aturan Jam Sesi per Hari</div>
-                  <div class="card-sub">Diambil dari tab MST_WAKTU</div>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table" id="waktuTable">
-                  <thead>
-                    <tr><th>Hari</th><th>Sesi</th><th>Jam Siswa</th><th>Jam Pengajar</th></tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
+            <div class="table-wrap">
+              <table class="data-table" id="waktuTable">
+                <thead>
+                  <tr><th>Hari</th><th>Sesi 1</th><th>Sesi 2</th><th>Sesi 3</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
             </div>
           </div>
         </section>
 
         <!-- 7. EKSPOR & ARSIP WA -->
         <section id="panel-ekspor" class="menu-panel">
+          <div class="pesan" data-pesan="ekspor" hidden></div>
           <div class="grid-2">
             <div class="card">
               <div class="card-header">
                 <div>
                   <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Sinkronisasi &amp; Unduhan Jadwal</div>
-                  <div class="card-sub">Menulis ulang tab <strong>JADWAL_SISWA</strong> dan <strong>JADWAL_PENGAJAR</strong> di Google Sheets</div>
+                  <div class="card-sub">Menampilkan pekan ini di tab <strong>JADWAL_SISWA</strong> dan <strong>JADWAL_PENGAJAR</strong></div>
                 </div>
               </div>
               <p class="muted" style="margin-bottom:12px;">
@@ -444,68 +437,183 @@
           </div>
         </section>
       </main>
+
+      <footer class="kaki no-print" id="kaki"></footer>
     </div>
   </div>
 
-  <!-- Modal Edit Slot Manual -->
-  <div id="slotModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- Dialog Edit Slot -->
+  <div id="slotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="slotModalJudul">
     <div class="modal">
-      <div class="modal-title">Edit Slot Jadwal Manual</div>
-      <div id="slotModalMeta" class="muted" style="margin-bottom:12px;"></div>
-      <div class="field-group" style="margin-bottom:10px;">
+      <h3 class="modal-title" id="slotModalJudul"></h3>
+      <p id="slotModalMeta" class="muted"></p>
+      <div class="field-group">
         <label class="field-label" for="slotMapel">Mata Pelajaran</label>
         <select id="slotMapel" class="select"></select>
       </div>
-      <div class="field-group" style="margin-bottom:6px;">
+      <div class="field-group">
         <label class="field-label" for="slotGuru">Pengajar</label>
         <select id="slotGuru" class="select"></select>
       </div>
-      <div id="slotConflictNote" class="teks-merah catatan"></div>
+      <p id="slotConflictNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
         <button class="btn btn-outline-danger" id="btnClearSlot">Kosongkan Slot</button>
-        <button class="btn btn-outline" id="btnCloseSlotModal">Batal</button>
-        <button class="btn btn-primary" id="btnSaveSlot">Simpan Perubahan</button>
+        <button class="btn btn-outline tutup-dialog">Batal</button>
+        <button class="btn btn-primary" id="btnSaveSlot">Simpan</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Tambah Pengajar -->
-  <div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-title">Tambah Pengajar Baru</div>
+  <!-- Dialog Tambah dan Edit Pengajar -->
+  <div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacherModalJudul">
+    <form class="modal" id="teacherForm" novalidate>
+      <h3 class="modal-title" id="teacherModalJudul"></h3>
+      <div class="baris-inisial">
+        <div class="field-group">
+          <label class="field-label" for="tInisial">Inisial</label>
+          <input id="tInisial" class="input" placeholder="Mis. AR" maxlength="5" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="tNama">Nama Lengkap</label>
+          <input id="tNama" class="input" placeholder="Nama asli pengajar" autocomplete="off" />
+        </div>
+      </div>
+      <p id="tInisialCatatan" class="catatan muted" hidden>Jadwal, tugas luar kota, dan riwayat pengganti yang memakai inisial lama ikut diganti.</p>
+      <fieldset class="field-group">
+        <legend class="field-label">Mata Pelajaran yang Diampu</legend>
+        <div id="tMapel" class="pilihan-mapel"></div>
+      </fieldset>
+      <fieldset class="field-group">
+        <legend class="field-label">Kelas yang Boleh Dimasuki <span id="tKelasJumlah" class="muted"></span></legend>
+        <div class="pilihan-kelas">
+          <label class="pil-mapel"><input type="radio" name="tKelasMode" id="tKelasSemua" /><span>Semua kelas</span></label>
+          <label class="pil-mapel"><input type="radio" name="tKelasMode" id="tKelasTertentu" /><span>Kelas tertentu</span></label>
+        </div>
+        <div id="tKelasBaris">
+          <div id="tKelas" class="pilihan-kelas"></div>
+          <p class="catatan"><button type="button" class="tombol-teks" id="btnSemuaKelas"></button> <span id="tKelasNi" class="muted"></span></p>
+        </div>
+      </fieldset>
+      <fieldset class="field-group">
+        <legend class="field-label">Izin Lokasi</legend>
+        <div class="pilihan-izin">
+          <label><input type="checkbox" id="tSipirok" /> Sipirok</label>
+          <label><input type="checkbox" id="tPanya" /> Panyabungan</label>
+          <label><input type="checkbox" id="tNias" /> Nias</label>
+          <label><input type="checkbox" id="tNi" /> SMAS NI</label>
+        </div>
+      </fieldset>
       <div class="grid-2 rapat">
         <div class="field-group">
-          <label class="field-label" for="addTInisial">Inisial</label>
-          <input id="addTInisial" class="input" placeholder="Mis. AR" maxlength="5" />
+          <label class="field-label" for="tMaxHari">Batas Sesi per Hari</label>
+          <select id="tMaxHari" class="select"><option>1</option><option>2</option><option>3</option></select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="addTMaxMinggu">Batas Sesi/Minggu</label>
-          <input id="addTMaxMinggu" type="number" class="input" value="12" min="1" max="18" />
+          <label class="field-label" for="tMaxMinggu">Batas Sesi per Minggu</label>
+          <input id="tMaxMinggu" type="number" class="input" min="1" max="18" inputmode="numeric" />
         </div>
       </div>
-      <div class="field-group" style="margin-top:8px;">
-        <label class="field-label" for="addTNama">Nama Lengkap</label>
-        <input id="addTNama" class="input" placeholder="Masukkan nama asli pengajar" />
-      </div>
-      <div class="field-group" style="margin-top:8px;">
-        <label class="field-label" for="addTMapel">Kode Mapel (pisahkan koma)</label>
-        <input id="addTMapel" class="input" placeholder="Mis. PU, PPU, PBM" />
-      </div>
-      <div class="pilihan-izin">
-        <label><input type="checkbox" id="addTSipirok" /> Sipirok</label>
-        <label><input type="checkbox" id="addTPanya" /> Panyabungan</label>
-        <label><input type="checkbox" id="addTNias" /> Nias</label>
-        <label><input type="checkbox" id="addTNi" /> SMAS NI</label>
-      </div>
+      <label class="pilihan-aktif" id="tAktifBaris"><input type="checkbox" id="tAktif" /> <span>Pengajar aktif <span class="muted">(bila dimatikan, tidak ikut dijadwalkan)</span></span></label>
+      <p id="teacherNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
-        <button class="btn btn-outline" id="btnCloseTeacherModal">Batal</button>
-        <button class="btn btn-primary" id="btnSaveTeacher">Simpan Pengajar</button>
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveTeacher">Simpan</button>
       </div>
-    </div>
+    </form>
+  </div>
+
+  <!-- Dialog Tambah dan Edit Tugas Luar Kota -->
+  <div id="lkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lkModalJudul">
+    <form class="modal" id="lkForm" novalidate>
+      <h3 class="modal-title" id="lkModalJudul"></h3>
+      <p id="lkModalMeta" class="muted"></p>
+      <div class="field-group">
+        <label class="field-label" for="lkKota">Kota Tujuan</label>
+        <select id="lkKota" class="select"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="lkGuru">Pengajar</label>
+        <select id="lkGuru" class="select"></select>
+        <p id="lkIzin" class="catatan muted"></p>
+      </div>
+      <fieldset class="field-group">
+        <legend class="field-label">Hari Tugas</legend>
+        <div id="lkHari" class="pilihan-hari"></div>
+      </fieldset>
+      <p id="lkNote" class="teks-merah catatan" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveLk">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dialog Tambah dan Edit Kelas -->
+  <div id="kelasModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kelasModalJudul">
+    <form class="modal" id="kelasForm" novalidate>
+      <h3 class="modal-title" id="kelasModalJudul"></h3>
+      <div class="baris-inisial">
+        <div class="field-group">
+          <label class="field-label" for="kKode">Kode Kelas</label>
+          <input id="kKode" class="input" placeholder="Mis. PTN-G5" maxlength="12" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kProgram">Program</label>
+          <input id="kProgram" class="input" placeholder="Mis. Kelas 12 PTN" autocomplete="off" />
+        </div>
+      </div>
+      <p id="kKodeCatatan" class="catatan muted" hidden>Jadwal, materi, dan riwayat pengganti yang memakai kode lama ikut diganti.</p>
+      <p id="kAturan" class="catatan muted"></p>
+      <div class="grid-2 rapat">
+        <div class="field-group">
+          <label class="field-label" for="kRuangan">Ruangan</label>
+          <select id="kRuangan" class="select"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="kSesi">Sesi per Pekan</label>
+          <input id="kSesi" type="number" class="input" min="1" max="18" inputmode="numeric" />
+        </div>
+      </div>
+      <fieldset class="field-group">
+        <legend class="field-label">Jam Masuk</legend>
+        <p class="catatan muted">Ketuk jam yang dipakai kelas ini. Ketuk nama hari atau sesi untuk memilih sebaris sekaligus.</p>
+        <div id="kJam" class="jam-kelas"></div>
+        <p id="kJamRingkas" class="catatan" role="status"></p>
+      </fieldset>
+      <fieldset class="field-group">
+        <legend class="field-label">Materi Kelas Ini <span id="kMapelJumlah" class="muted"></span></legend>
+        <div id="kMapel" class="pilihan-mapel"></div>
+        <button type="button" class="btn btn-outline btn-sm tombol-mapel-baru" id="btnMapelBaru"><svg class="ikon" aria-hidden="true"><use href="#i-plus-lg"/></svg> Materi yang belum ada di daftar</button>
+        <div id="mapelBaruIsian" class="mapel-baru" hidden>
+          <div class="field-group mapel-baru-nama">
+            <label class="field-label" for="mbNama">Nama Materi Baru</label>
+            <input id="mbNama" class="input" placeholder="Mis. Kimia" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="mbKode">Kode</label>
+            <input id="mbKode" class="input" maxlength="8" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="mbRumpun">Rumpun</label>
+            <select id="mbRumpun" class="select"><option value="">Lainnya</option><option>UTBK</option><option>SKD</option><option>Wajib</option><option>Saintek</option><option>Soshum</option></select>
+          </div>
+          <div class="mapel-baru-aksi">
+            <button type="button" class="btn btn-outline btn-sm" id="btnBatalMapelBaru">Batal</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnTambahMapelBaru">Tambahkan</button>
+          </div>
+        </div>
+      </fieldset>
+      <label class="pilihan-aktif" id="kAktifBaris"><input type="checkbox" id="kAktif" /> <span>Kelas aktif <span class="muted">(bila dimatikan, tidak ikut dijadwalkan)</span></span></label>
+      <p id="kelasNote" class="teks-merah catatan" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveKelas">Simpan</button>
+      </div>
+    </form>
   </div>
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.27-5"></script>
+  <script src="app.js?v=2026.12.28-10"></script>
 </body>
 </html>
