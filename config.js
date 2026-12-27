@@ -5,5 +5,5 @@
 //  Jangan menulis kode akses di sini, karena isi repo ini bisa dibaca siapa saja.
 // ============================================================
 window.JADWAL_CONFIG = {
-  API_URL: 'TEMPEL_URL_EXEC_DI_SINI'
+  API_URL: 'https://script.google.com/macros/s/AKfycbyrGbi9-7TQhbuby72uaI2Nee98yT5g4cJUjrEJBjdUsw2dNcuZ4z8_0qgIXcWmr7My/exec'
 };
