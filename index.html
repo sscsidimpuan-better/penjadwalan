@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generator Jadwal KBM – SSC Padangsidimpuan</title>
+  <meta name="description" content="Penyusunan jadwal KBM SSC Padangsidimpuan untuk koordinator." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#004030" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Halaman hanya boleh memuat berkas dari repo ini dan hanya boleh menghubungi Apps Script. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com; base-uri 'none'; form-action 'none'" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css?v=2026.12.27-5" />
+</head>
+<body class="di-login">
+  <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-bar-chart" viewBox="0 0 16 16"><path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></symbol>
+    <symbol id="i-clock-history" viewBox="0 0 16 16"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.302zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z"/><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zM5 8h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></symbol>
+    <symbol id="i-box-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"/></symbol>
+    <symbol id="i-calendar3" viewBox="0 0 16 16"><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857V3.857z"/><path d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></symbol>
+    <symbol id="i-speedometer2" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/><path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/></symbol>
+    <symbol id="i-geo-alt" viewBox="0 0 16 16"><path d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A31.493 31.493 0 0 1 8 14.58a31.481 31.481 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94zM8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10z"/><path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+    <symbol id="i-arrow-left-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 11.5a.5.5 0 0 0 .5.5h11.793l-3.147 3.146a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708.708L13.293 11H1.5a.5.5 0 0 0-.5.5zm14-7a.5.5 0 0 1-.5.5H2.707l3.147 3.146a.5.5 0 1 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 4H14.5a.5.5 0 0 1 .5.5z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 16 16"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></symbol>
+    <symbol id="i-journal-text" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2z"/><path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1z"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></symbol>
+    <symbol id="i-arrow-clockwise" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 16 16"><path d="M9.5 2.672a.5.5 0 1 0 1 0V.843a.5.5 0 0 0-1 0v1.829Zm4.5.035A.5.5 0 0 0 13.293 2L12 3.293a.5.5 0 1 0 .707.707L14 2.707ZM7.293 4A.5.5 0 1 0 8 3.293L6.707 2A.5.5 0 0 0 6 2.707L7.293 4Zm-.621 2.5a.5.5 0 1 0 0-1H4.843a.5.5 0 1 0 0 1h1.829Zm8.485 0a.5.5 0 1 0 0-1h-1.829a.5.5 0 0 0 0 1h1.829ZM13.293 10A.5.5 0 1 0 14 9.293L12.707 8a.5.5 0 1 0-.707.707L13.293 10ZM9.5 11.157a.5.5 0 0 0 1 0V9.328a.5.5 0 0 0-1 0v1.829Zm1.854-5.097a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L8.646 5.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0l1.293-1.293Zm-3 3a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L.646 13.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0L8.354 9.06Z"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 16 16"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-cloud-arrow-up" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708l2-2z"/><path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383zm.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></symbol>
+    <symbol id="i-person-plus" viewBox="0 0 16 16"><path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H1s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C9.516 10.68 8.289 10 6 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/><path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5z"/></symbol>
+    <symbol id="i-exclamation-triangle-fill" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></symbol>
+  </svg>
+
+  <div id="loadingBar" class="loading-bar" role="status">Memproses data...</div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Halaman masuk -->
+  <main id="loginPage" class="login-page">
+    <form id="loginForm" class="login-card" novalidate>
+      <svg class="logo-ssc" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SSC" viewBox="0 0 140 199"><path fill="#ADD036" d="M33.7 190.2C31.8 190.0 29.2 189.6 27.7 189.3C27.1 189.1 26.4 189.0 26.1 189.0C25.5 189.0 23.1 187.7 22.5 187.1C22.0 186.5 22.0 186.4 22.0 185.6C22.2 183.8 23.5 182.3 32.7 173.5C36.1 170.2 41.0 165.0 42.4 163.2C42.9 162.6 45.2 159.4 45.6 158.8C47.5 155.9 48.0 155.1 48.6 154.2C49.4 152.8 52.0 147.7 52.0 147.5C52.0 147.4 52.3 146.6 52.7 145.8C53.1 144.9 53.6 143.9 53.7 143.4C53.9 143.0 54.1 142.2 54.2 141.8C54.4 141.4 54.7 140.4 55.1 139.5C55.4 138.7 55.8 137.2 56.0 136.3C56.2 135.4 56.4 134.5 56.5 134.4C56.8 133.7 57.8 129.6 58.1 127.8C58.2 126.8 58.4 125.5 58.6 124.9C60.5 117.2 59.6 106.5 57.0 107.1C56.5 107.2 53.1 109.3 49.3 111.8C48.8 112.1 48.0 112.6 47.5 112.9C41.0 117.0 34.9 124.8 33.9 130.2C33.5 132.2 33.0 134.4 32.6 135.6C32.4 136.0 32.2 137.1 32.0 137.8C31.8 138.6 31.4 139.9 31.1 140.8C30.7 141.6 30.3 142.8 30.0 143.4C28.3 147.7 25.1 151.6 22.2 152.8C21.1 153.2 15.8 153.0 14.8 152.5C9.2 149.5 7.6 144.9 9.6 138.1C9.8 137.4 10.0 136.6 10.0 136.4C10.0 136.3 10.5 135.0 11.1 133.7C11.7 132.4 12.2 131.3 12.2 131.3C12.2 131.2 12.6 130.5 13.1 129.7C13.6 128.9 14.0 128.1 14.0 128.1C14.0 128.0 16.9 124.0 18.0 122.4C20.7 118.9 29.0 110.7 32.4 108.3C35.7 105.9 37.0 104.9 38.1 104.1C38.6 103.7 39.3 103.2 39.6 103.1C40.2 102.8 41.9 101.7 43.8 100.4C44.3 100.0 45.3 99.4 46.0 99.0C46.7 98.6 47.6 98.0 48.1 97.6C48.6 97.3 49.1 97.0 49.2 97.0C49.3 97.0 50.0 96.6 50.7 96.2C53.0 94.8 54.8 93.6 56.1 93.0C56.7 92.7 57.6 92.2 58.0 91.9C58.4 91.6 59.1 91.2 59.6 91.0C60.4 90.6 61.6 89.9 64.8 87.9C65.6 87.4 66.3 87.0 66.4 87.0C66.4 87.0 67.1 86.6 67.9 86.1C68.7 85.6 69.4 85.2 69.4 85.2C69.5 85.2 70.1 84.8 70.8 84.4C71.5 83.9 73.1 82.9 74.2 82.2C78.1 79.7 78.5 79.4 84.6 74.8C89.1 71.3 94.5 66.2 96.0 64.0C96.2 63.7 96.7 63.0 97.1 62.5C97.5 62.0 97.9 61.4 98.0 61.2C98.1 61.0 98.4 60.5 98.7 60.0C99.4 59.0 102.0 53.8 102.0 53.5C102.0 53.3 102.2 52.7 102.4 52.1C104.0 48.0 104.3 45.8 104.0 40.4C103.7 35.9 102.9 34.0 99.9 31.5C98.4 30.2 97.6 29.0 96.6 26.9C95.1 23.4 97.1 16.7 101.0 12.6C103.6 9.8 107.6 8.4 111.4 9.0C115.8 9.6 119.2 14.9 120.0 22.2C120.6 28.8 120.2 39.3 119.2 43.0C118.9 44.0 118.5 45.4 118.3 46.2C117.9 48.1 117.1 50.6 116.6 51.6C116.4 52.1 116.1 52.8 116.0 53.2C115.9 53.7 115.5 54.7 115.0 55.6C114.6 56.4 114.1 57.4 114.0 57.8C113.9 58.1 113.4 59.0 113.0 59.7C112.6 60.5 112.2 61.3 112.1 61.6C111.9 61.9 111.4 62.8 110.9 63.5C110.4 64.3 109.9 65.2 109.7 65.6C106.6 71.3 97.8 80.9 91.7 85.2C90.0 86.4 88.7 87.7 88.4 88.4C87.9 89.6 88.4 97.2 89.4 103.0C89.7 104.9 90.0 106.9 90.1 107.6C90.1 108.2 90.3 109.1 90.4 109.6C90.5 110.0 90.7 110.8 90.8 111.2C90.8 111.6 91.1 112.9 91.3 114.0C91.6 115.1 91.9 116.8 92.0 117.6C92.2 119.0 92.6 121.2 93.3 123.8C93.5 124.5 93.8 125.9 93.9 126.8C94.2 128.5 94.6 130.5 95.3 133.0C95.5 133.6 95.8 134.9 96.0 136.0C96.2 137.1 96.6 138.8 96.9 139.8C97.2 140.9 97.7 142.6 97.9 143.6C98.1 144.6 98.6 146.4 99.1 147.6C99.5 148.8 99.9 150.3 100.1 150.9C100.2 151.5 100.7 152.8 101.1 153.7C101.6 154.6 102.0 155.6 102.1 155.8C102.4 156.9 104.1 158.7 105.3 159.3C106.7 159.9 107.3 160.0 110.8 160.1C114.2 160.2 115.0 160.3 117.6 160.9C118.8 161.1 119.5 161.4 120.5 162.0C121.3 162.5 122.1 163.0 122.4 163.1C123.1 163.4 125.3 165.4 126.5 166.7C129.8 170.5 132.2 176.9 130.8 178.5C130.2 179.1 129.5 179.2 115.4 179.2C98.6 179.2 96.9 179.0 94.2 177.5C94.0 177.3 93.6 177.1 93.3 177.1C90.8 176.3 86.9 171.5 85.9 168.1C85.7 167.4 85.3 165.8 84.9 164.7C84.5 163.1 84.3 162.0 84.1 159.8C83.8 156.6 83.5 154.3 83.3 153.0C83.3 152.5 83.2 150.1 83.2 147.7C83.2 142.5 83.0 139.2 82.5 136.9C82.3 136.0 82.1 134.9 82.1 134.4C81.9 133.0 81.1 131.6 80.0 130.8C77.6 129.0 74.1 130.5 71.9 134.3C71.0 136.0 70.0 137.9 70.0 138.1C70.0 138.2 69.6 139.1 69.2 140.1C68.7 141.1 68.2 142.4 68.0 143.1C67.8 143.7 67.3 145.3 66.9 146.5C66.5 147.7 66.1 149.4 65.9 150.1C65.8 150.9 65.6 151.6 65.5 151.8C65.2 152.4 64.1 156.3 64.0 157.5C63.9 158.2 63.7 159.1 63.6 159.5C62.9 161.6 62.2 164.9 62.0 166.5C61.9 167.5 61.7 168.8 61.5 169.4C60.9 171.6 60.3 174.4 60.0 176.3C59.7 178.1 59.3 179.4 58.2 182.4C57.3 184.7 52.3 188.1 48.9 188.8C42.0 190.2 38.3 190.5 33.7 190.2ZM38.9 92.6C38.8 92.3 39.0 92.1 39.5 91.7C39.9 91.4 40.8 90.6 41.5 89.9C42.2 89.3 43.3 88.3 43.9 87.8C44.5 87.3 45.4 86.6 45.9 86.2C46.9 85.2 51.5 81.6 52.3 81.0C53.3 80.3 60.6 73.8 62.3 72.0C63.1 71.3 66.1 68.5 68.1 66.7C69.1 65.9 70.1 64.7 72.9 61.4C73.3 60.9 73.8 60.2 73.9 59.9C74.0 59.7 74.5 59.0 74.9 58.5C75.3 58.0 75.8 57.3 75.9 57.0C76.0 56.7 76.3 55.7 76.7 54.8C77.7 52.5 77.7 50.0 76.7 48.6C75.9 47.3 76.5 46.8 77.6 47.9C78.1 48.3 78.7 48.8 79.1 49.0C80.6 50.1 83.3 54.4 83.8 56.7C84.0 57.6 84.0 60.9 83.8 61.8C83.0 65.5 78.6 70.7 73.3 74.3C72.9 74.5 71.9 75.2 71.1 75.8C70.2 76.4 69.4 76.9 69.2 76.9C69.1 77.0 68.4 77.4 67.7 77.9C67.0 78.3 66.0 78.9 65.6 79.1C65.1 79.3 64.2 79.8 63.6 80.2C63.0 80.7 62.4 81.0 62.3 81.0C62.2 81.0 61.8 81.2 61.5 81.4C60.9 81.8 59.9 82.3 55.2 84.7C52.7 86.1 48.4 88.4 48.2 88.5C48.1 88.6 47.8 88.8 47.4 88.9C47.0 89.0 46.1 89.5 45.3 90.0C44.6 90.5 43.7 90.9 43.3 91.0C43.0 91.1 42.2 91.5 41.5 92.0C40.1 92.8 39.1 93.1 38.9 92.6Z"/><path fill="#FACB12" d="M32.9 78.7C32.8 78.6 32.9 78.3 33.1 78.0C33.3 77.8 34.1 76.6 34.9 75.4C35.7 74.3 36.8 72.8 37.3 72.3C37.8 71.7 38.7 70.6 39.3 69.7C39.9 68.8 40.9 67.6 41.4 67.1C41.9 66.5 42.7 65.5 43.2 64.8C43.8 64.0 44.6 63.0 45.0 62.6C45.4 62.1 46.2 61.1 46.8 60.4C52.8 53.1 58.2 48.4 62.1 46.8C62.4 46.7 63.5 46.2 64.4 45.8C66.8 44.8 70.3 44.6 72.1 45.5C74.5 46.6 75.9 48.8 75.9 51.2C75.8 53.7 73.7 58.5 72.6 58.5C72.3 58.5 71.9 58.1 71.8 57.7C71.6 57.1 70.2 55.7 69.4 55.4C67.9 54.8 62.3 55.7 61.8 56.5C61.7 56.6 61.2 56.8 60.6 57.0C58.0 57.9 51.8 62.2 46.2 67.1C45.6 67.6 44.0 69.0 42.6 70.2C41.3 71.3 39.6 72.9 38.8 73.6C38.1 74.3 37.2 75.1 36.9 75.3C36.6 75.6 35.6 76.4 34.7 77.3C33.6 78.3 33.0 78.8 32.9 78.7Z"/></svg>
+      <h1 class="login-judul">Generator Jadwal KBM<br>SSC Padangsidimpuan</h1>
+      <p class="login-tahun">Tahun 2026–2027</p>
+
+      <div id="loginIsian">
+        <label class="login-label" for="kodeInput">Kode Akses</label>
+        <div class="input-ikon">
+          <span class="input-ikon-kotak"><svg class="ikon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+          <input id="kodeInput" type="password" class="input" placeholder="Masukkan Kode Akses" autocomplete="current-password" aria-describedby="kodeNote" />
+        </div>
+        <div id="kodeNote" class="login-pesan" role="alert"></div>
+        <button type="submit" class="btn btn-primary login-tombol" id="btnKirimKode">Masuk</button>
+        <div id="loginServer" class="login-server" role="alert" hidden>
+          <strong id="loginServerJudul"></strong>
+          <span id="loginServerIsi"></span>
+          <div><button type="button" class="btn btn-outline btn-sm" id="btnCekServer">Coba Lagi</button></div>
+        </div>
+      </div>
+      <p id="loginMemuat" class="login-memuat" role="status">Memuat jadwal...</p>
+
+      <p class="login-versi" id="loginVersi"></p>
+    </form>
+  </main>
+
+  <div class="app-shell">
+    <header class="navbar">
+      <svg class="logo-ssc" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SSC" viewBox="0 0 140 199"><path fill="#ADD036" d="M33.7 190.2C31.8 190.0 29.2 189.6 27.7 189.3C27.1 189.1 26.4 189.0 26.1 189.0C25.5 189.0 23.1 187.7 22.5 187.1C22.0 186.5 22.0 186.4 22.0 185.6C22.2 183.8 23.5 182.3 32.7 173.5C36.1 170.2 41.0 165.0 42.4 163.2C42.9 162.6 45.2 159.4 45.6 158.8C47.5 155.9 48.0 155.1 48.6 154.2C49.4 152.8 52.0 147.7 52.0 147.5C52.0 147.4 52.3 146.6 52.7 145.8C53.1 144.9 53.6 143.9 53.7 143.4C53.9 143.0 54.1 142.2 54.2 141.8C54.4 141.4 54.7 140.4 55.1 139.5C55.4 138.7 55.8 137.2 56.0 136.3C56.2 135.4 56.4 134.5 56.5 134.4C56.8 133.7 57.8 129.6 58.1 127.8C58.2 126.8 58.4 125.5 58.6 124.9C60.5 117.2 59.6 106.5 57.0 107.1C56.5 107.2 53.1 109.3 49.3 111.8C48.8 112.1 48.0 112.6 47.5 112.9C41.0 117.0 34.9 124.8 33.9 130.2C33.5 132.2 33.0 134.4 32.6 135.6C32.4 136.0 32.2 137.1 32.0 137.8C31.8 138.6 31.4 139.9 31.1 140.8C30.7 141.6 30.3 142.8 30.0 143.4C28.3 147.7 25.1 151.6 22.2 152.8C21.1 153.2 15.8 153.0 14.8 152.5C9.2 149.5 7.6 144.9 9.6 138.1C9.8 137.4 10.0 136.6 10.0 136.4C10.0 136.3 10.5 135.0 11.1 133.7C11.7 132.4 12.2 131.3 12.2 131.3C12.2 131.2 12.6 130.5 13.1 129.7C13.6 128.9 14.0 128.1 14.0 128.1C14.0 128.0 16.9 124.0 18.0 122.4C20.7 118.9 29.0 110.7 32.4 108.3C35.7 105.9 37.0 104.9 38.1 104.1C38.6 103.7 39.3 103.2 39.6 103.1C40.2 102.8 41.9 101.7 43.8 100.4C44.3 100.0 45.3 99.4 46.0 99.0C46.7 98.6 47.6 98.0 48.1 97.6C48.6 97.3 49.1 97.0 49.2 97.0C49.3 97.0 50.0 96.6 50.7 96.2C53.0 94.8 54.8 93.6 56.1 93.0C56.7 92.7 57.6 92.2 58.0 91.9C58.4 91.6 59.1 91.2 59.6 91.0C60.4 90.6 61.6 89.9 64.8 87.9C65.6 87.4 66.3 87.0 66.4 87.0C66.4 87.0 67.1 86.6 67.9 86.1C68.7 85.6 69.4 85.2 69.4 85.2C69.5 85.2 70.1 84.8 70.8 84.4C71.5 83.9 73.1 82.9 74.2 82.2C78.1 79.7 78.5 79.4 84.6 74.8C89.1 71.3 94.5 66.2 96.0 64.0C96.2 63.7 96.7 63.0 97.1 62.5C97.5 62.0 97.9 61.4 98.0 61.2C98.1 61.0 98.4 60.5 98.7 60.0C99.4 59.0 102.0 53.8 102.0 53.5C102.0 53.3 102.2 52.7 102.4 52.1C104.0 48.0 104.3 45.8 104.0 40.4C103.7 35.9 102.9 34.0 99.9 31.5C98.4 30.2 97.6 29.0 96.6 26.9C95.1 23.4 97.1 16.7 101.0 12.6C103.6 9.8 107.6 8.4 111.4 9.0C115.8 9.6 119.2 14.9 120.0 22.2C120.6 28.8 120.2 39.3 119.2 43.0C118.9 44.0 118.5 45.4 118.3 46.2C117.9 48.1 117.1 50.6 116.6 51.6C116.4 52.1 116.1 52.8 116.0 53.2C115.9 53.7 115.5 54.7 115.0 55.6C114.6 56.4 114.1 57.4 114.0 57.8C113.9 58.1 113.4 59.0 113.0 59.7C112.6 60.5 112.2 61.3 112.1 61.6C111.9 61.9 111.4 62.8 110.9 63.5C110.4 64.3 109.9 65.2 109.7 65.6C106.6 71.3 97.8 80.9 91.7 85.2C90.0 86.4 88.7 87.7 88.4 88.4C87.9 89.6 88.4 97.2 89.4 103.0C89.7 104.9 90.0 106.9 90.1 107.6C90.1 108.2 90.3 109.1 90.4 109.6C90.5 110.0 90.7 110.8 90.8 111.2C90.8 111.6 91.1 112.9 91.3 114.0C91.6 115.1 91.9 116.8 92.0 117.6C92.2 119.0 92.6 121.2 93.3 123.8C93.5 124.5 93.8 125.9 93.9 126.8C94.2 128.5 94.6 130.5 95.3 133.0C95.5 133.6 95.8 134.9 96.0 136.0C96.2 137.1 96.6 138.8 96.9 139.8C97.2 140.9 97.7 142.6 97.9 143.6C98.1 144.6 98.6 146.4 99.1 147.6C99.5 148.8 99.9 150.3 100.1 150.9C100.2 151.5 100.7 152.8 101.1 153.7C101.6 154.6 102.0 155.6 102.1 155.8C102.4 156.9 104.1 158.7 105.3 159.3C106.7 159.9 107.3 160.0 110.8 160.1C114.2 160.2 115.0 160.3 117.6 160.9C118.8 161.1 119.5 161.4 120.5 162.0C121.3 162.5 122.1 163.0 122.4 163.1C123.1 163.4 125.3 165.4 126.5 166.7C129.8 170.5 132.2 176.9 130.8 178.5C130.2 179.1 129.5 179.2 115.4 179.2C98.6 179.2 96.9 179.0 94.2 177.5C94.0 177.3 93.6 177.1 93.3 177.1C90.8 176.3 86.9 171.5 85.9 168.1C85.7 167.4 85.3 165.8 84.9 164.7C84.5 163.1 84.3 162.0 84.1 159.8C83.8 156.6 83.5 154.3 83.3 153.0C83.3 152.5 83.2 150.1 83.2 147.7C83.2 142.5 83.0 139.2 82.5 136.9C82.3 136.0 82.1 134.9 82.1 134.4C81.9 133.0 81.1 131.6 80.0 130.8C77.6 129.0 74.1 130.5 71.9 134.3C71.0 136.0 70.0 137.9 70.0 138.1C70.0 138.2 69.6 139.1 69.2 140.1C68.7 141.1 68.2 142.4 68.0 143.1C67.8 143.7 67.3 145.3 66.9 146.5C66.5 147.7 66.1 149.4 65.9 150.1C65.8 150.9 65.6 151.6 65.5 151.8C65.2 152.4 64.1 156.3 64.0 157.5C63.9 158.2 63.7 159.1 63.6 159.5C62.9 161.6 62.2 164.9 62.0 166.5C61.9 167.5 61.7 168.8 61.5 169.4C60.9 171.6 60.3 174.4 60.0 176.3C59.7 178.1 59.3 179.4 58.2 182.4C57.3 184.7 52.3 188.1 48.9 188.8C42.0 190.2 38.3 190.5 33.7 190.2ZM38.9 92.6C38.8 92.3 39.0 92.1 39.5 91.7C39.9 91.4 40.8 90.6 41.5 89.9C42.2 89.3 43.3 88.3 43.9 87.8C44.5 87.3 45.4 86.6 45.9 86.2C46.9 85.2 51.5 81.6 52.3 81.0C53.3 80.3 60.6 73.8 62.3 72.0C63.1 71.3 66.1 68.5 68.1 66.7C69.1 65.9 70.1 64.7 72.9 61.4C73.3 60.9 73.8 60.2 73.9 59.9C74.0 59.7 74.5 59.0 74.9 58.5C75.3 58.0 75.8 57.3 75.9 57.0C76.0 56.7 76.3 55.7 76.7 54.8C77.7 52.5 77.7 50.0 76.7 48.6C75.9 47.3 76.5 46.8 77.6 47.9C78.1 48.3 78.7 48.8 79.1 49.0C80.6 50.1 83.3 54.4 83.8 56.7C84.0 57.6 84.0 60.9 83.8 61.8C83.0 65.5 78.6 70.7 73.3 74.3C72.9 74.5 71.9 75.2 71.1 75.8C70.2 76.4 69.4 76.9 69.2 76.9C69.1 77.0 68.4 77.4 67.7 77.9C67.0 78.3 66.0 78.9 65.6 79.1C65.1 79.3 64.2 79.8 63.6 80.2C63.0 80.7 62.4 81.0 62.3 81.0C62.2 81.0 61.8 81.2 61.5 81.4C60.9 81.8 59.9 82.3 55.2 84.7C52.7 86.1 48.4 88.4 48.2 88.5C48.1 88.6 47.8 88.8 47.4 88.9C47.0 89.0 46.1 89.5 45.3 90.0C44.6 90.5 43.7 90.9 43.3 91.0C43.0 91.1 42.2 91.5 41.5 92.0C40.1 92.8 39.1 93.1 38.9 92.6Z"/><path fill="#FACB12" d="M32.9 78.7C32.8 78.6 32.9 78.3 33.1 78.0C33.3 77.8 34.1 76.6 34.9 75.4C35.7 74.3 36.8 72.8 37.3 72.3C37.8 71.7 38.7 70.6 39.3 69.7C39.9 68.8 40.9 67.6 41.4 67.1C41.9 66.5 42.7 65.5 43.2 64.8C43.8 64.0 44.6 63.0 45.0 62.6C45.4 62.1 46.2 61.1 46.8 60.4C52.8 53.1 58.2 48.4 62.1 46.8C62.4 46.7 63.5 46.2 64.4 45.8C66.8 44.8 70.3 44.6 72.1 45.5C74.5 46.6 75.9 48.8 75.9 51.2C75.8 53.7 73.7 58.5 72.6 58.5C72.3 58.5 71.9 58.1 71.8 57.7C71.6 57.1 70.2 55.7 69.4 55.4C67.9 54.8 62.3 55.7 61.8 56.5C61.7 56.6 61.2 56.8 60.6 57.0C58.0 57.9 51.8 62.2 46.2 67.1C45.6 67.6 44.0 69.0 42.6 70.2C41.3 71.3 39.6 72.9 38.8 73.6C38.1 74.3 37.2 75.1 36.9 75.3C36.6 75.6 35.6 76.4 34.7 77.3C33.6 78.3 33.0 78.8 32.9 78.7Z"/></svg>
+      <div class="navbar-judul">
+        <strong>Generator Jadwal KBM</strong>
+        <span>SSC Padangsidimpuan · Tahun 2026–2027</span>
+      </div>
+      <button class="navbar-tombol navbar-keluar tombol-keluar"><svg class="ikon" aria-hidden="true"><use href="#i-box-arrow-right"/></svg> Keluar</button>
+      <button class="navbar-tombol navbar-menu" id="btnMenu" aria-label="Menu" aria-expanded="false" aria-controls="sidebar"><svg class="ikon" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </header>
+
+    <!-- Sidebar Navigasi 7 Menu -->
+    <div class="sidebar-latar" id="sidebarLatar"></div>
+    <aside class="sidebar" id="sidebar">
+      <nav class="nav-list" id="navList" aria-label="Menu utama">
+        <button class="nav-btn active" data-menu="matriks">
+          <svg class="ikon" aria-hidden="true"><use href="#i-calendar3"/></svg> Matriks Jadwal
+          <span id="badgeKonflik" class="nav-badge ok">0</span>
+        </button>
+        <button class="nav-btn" data-menu="dashboard">
+          <svg class="ikon" aria-hidden="true"><use href="#i-speedometer2"/></svg> Dashboard Ringkasan
+        </button>
+        <button class="nav-btn" data-menu="luarkota">
+          <svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Tugas Luar Kota
+        </button>
+        <button class="nav-btn" data-menu="pengganti">
+          <svg class="ikon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg> Pengajar Pengganti
+        </button>
+        <button class="nav-btn" data-menu="pengajar">
+          <svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Master Pengajar
+        </button>
+        <button class="nav-btn" data-menu="kurikulum">
+          <svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Kurikulum Kelas
+        </button>
+        <button class="nav-btn" data-menu="ekspor">
+          <svg class="ikon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ekspor &amp; Arsip WA
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div><strong>Jarak materi:</strong> minimal 4 hari</div>
+        <div><strong>Tugas Nias:</strong> Kamis libur otomatis</div>
+        <div><span class="contoh-merah"></span> Bentrok atau jadwal sama</div>
+      </div>
+      <div class="menu-keluar"><button class="nav-btn tombol-keluar"><svg class="ikon" aria-hidden="true"><use href="#i-box-arrow-right"/></svg> Keluar</button></div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <div class="main-area">
+      <header class="page-head">
+        <div class="page-head-teks">
+          <h2 id="pageTitle">Matriks Jadwal KBM</h2>
+          <p id="pageSub">Susun otomatis tanpa bentrok pengajar, ruangan, luar kota, maupun materi berulang kurang dari 4 hari.</p>
+        </div>
+
+        <div class="page-head-aksi">
+          <div class="field-group pekan">
+            <label class="field-label" for="periodeInput">Pekan (Senin)</label>
+            <input type="date" id="periodeInput" class="input" />
+          </div>
+          <button class="btn btn-outline" id="btnMuat"><svg class="ikon" aria-hidden="true"><use href="#i-arrow-clockwise"/></svg> Muat Ulang</button>
+          <button class="btn btn-primary" id="btnGenerate"><svg class="ikon" aria-hidden="true"><use href="#i-magic"/></svg> Generate Otomatis</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. MATRIKS JADWAL -->
+        <section id="panel-matriks" class="menu-panel active">
+          <div id="printTitle" class="print-title"></div>
+          <div id="matriksBanner" class="banner banner-ok no-print">
+            Memuat data jadwal...
+          </div>
+
+          <div class="card alat no-print">
+            <div class="segmented" role="group" aria-label="Mode tampilan">
+              <button id="modePengajarBtn" class="active" data-mode="pengajar">Mode Pengajar</button>
+              <button id="modeSiswaBtn" data-mode="siswa">Mode Siswa</button>
+            </div>
+            <span class="muted alat-teks">Klik sel mana pun untuk mengubahnya. Sel <strong class="teks-merah">merah</strong> menandakan bentrok atau materi berulang kurang dari 4 hari.</span>
+            <div class="alat-tombol">
+              <button class="btn btn-outline" id="btnPrintMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg> Cetak / PDF</button>
+              <button class="btn btn-outline" id="btnSyncFromMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Sinkron ke Sheets</button>
+            </div>
+          </div>
+
+          <div class="matrix-wrap">
+            <table class="matrix" id="matrixTable">
+              <thead id="matrixHead"></thead>
+              <tbody id="matrixBody"></tbody>
+              <tfoot id="matrixFoot"></tfoot>
+            </table>
+          </div>
+
+          <div class="card no-print" id="conflictDetailCard" style="display:none;">
+            <div class="card-header">
+              <div>
+                <div class="card-title teks-merah"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Daftar Bentrok / Jadwal Sama (Wajib Dihindari)</div>
+                <div class="card-sub">Klik slotnya untuk memperbaiki, atau kosongkan lalu jalankan Generate Otomatis.</div>
+              </div>
+            </div>
+            <div id="conflictList"></div>
+          </div>
+
+          <div class="card no-print" id="shortageCard" style="display:none;">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Sesi yang Belum Terjadwal</div>
+                <div class="card-sub">Lengkapi data atau isi slotnya secara manual. Slot manual dipertahankan saat Generate Otomatis dijalankan lagi.</div>
+              </div>
+            </div>
+            <div id="shortageList"></div>
+          </div>
+        </section>
+
+        <!-- 2. DASHBOARD RINGKASAN -->
+        <section id="panel-dashboard" class="menu-panel">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-bar-chart"/></svg> Beban Mengajar Pengajar Pekan Ini</div>
+                  <div class="card-sub">Jumlah sesi dibandingkan batas maksimal mingguan</div>
+                </div>
+              </div>
+              <div id="workloadChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-clock-history"/></svg> Log Aktivitas &amp; Perubahan Terbaru</div>
+                  <div class="card-sub">Riwayat generate, edit manual, luar kota, dan inval</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="logTable">
+                  <thead>
+                    <tr><th>Waktu</th><th>Aksi</th><th>Ringkasan</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. TUGAS LUAR KOTA -->
+        <section id="panel-luarkota" class="menu-panel">
+          <div class="banner banner-warn">
+            <span><strong>Aturan Kunci Otomatis:</strong> Sipirok mengunci Senin s.d. Kamis · Panyabungan mengunci Jumat s.d. Sabtu · <strong>Nias mengunci Kamis (libur penuh), Jumat, dan Sabtu.</strong></span>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Tambah Penugasan Luar Kota</div>
+                <div class="card-sub">Hanya pengajar yang memiliki izin kota tujuan yang dapat dijadwalkan.</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="lkGuru">Pengajar</label>
+                <select id="lkGuru" class="select" style="min-width:210px;"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="lkKota">Kota Tujuan</label>
+                <select id="lkKota" class="select" style="min-width:160px;">
+                  <option value="Sipirok">Sipirok (Sen–Kam)</option>
+                  <option value="Panyabungan">Panyabungan (Jum–Sab)</option>
+                  <option value="Nias">Nias (Jum–Sab + Libur Kamis)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" id="btnAddLk">Tambahkan &amp; Kunci Hari</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-lock"/></svg> Matriks Penguncian Luar Kota Pekan Aktif</div>
+                <div class="card-sub">Daftar pengajar yang sedang bertugas di luar kota Padangsidimpuan</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="lkTable">
+                <thead>
+                  <tr>
+                    <th>Pengajar</th>
+                    <th>Kota</th>
+                    <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PENGAJAR PENGGANTI (INVAL) -->
+        <section id="panel-pengganti" class="menu-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-search"/></svg> Cari Pengajar Pengganti Mendadak (Inval)</div>
+                <div class="card-sub">Sistem otomatis menyaring kandidat bebas bentrok, izin SMAS Nurul Ilmi, dan luar kota, serta menyediakan opsi Tukar Materi minimal jarak 4 hari.</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="invalTanggal">Tanggal Tidak Masuk</label>
+                <input type="date" id="invalTanggal" class="input" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="invalGuru">Pengajar Berhalangan</label>
+                <select id="invalGuru" class="select" style="min-width:210px;"></select>
+              </div>
+              <div class="field-group" style="flex:1; min-width:180px;">
+                <label class="field-label" for="invalAlasan">Alasan (Opsional)</label>
+                <input type="text" id="invalAlasan" class="input" placeholder="Mis. sakit / dinas mendadak" />
+              </div>
+              <button class="btn btn-primary" id="btnCariInval"><svg class="ikon" aria-hidden="true"><use href="#i-search"/></svg> Cari Kandidat Pengganti</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Sesi Terdampak &amp; Rekomendasi</div>
+                  <div class="card-sub">Diurutkan berdasarkan beban mengajar paling ringan</div>
+                </div>
+              </div>
+              <div id="invalResultBox" class="muted">Pilih tanggal dan pengajar yang tidak masuk, lalu klik <strong>Cari Kandidat Pengganti</strong>.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Draf Pengumuman WhatsApp Inval</div>
+                  <div class="card-sub">Otomatis terbentuk setelah Anda menekan tombol terapkan pengganti</div>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnCopyWaInval"><svg class="ikon" aria-hidden="true"><use href="#i-clipboard"/></svg> Salin Teks WA</button>
+              </div>
+              <div id="waInvalBox" class="wa-box">Belum ada perubahan inval pada sesi ini.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-clock-history"/></svg> Riwayat Penggantian Pengajar</div>
+                <div class="card-sub">Tercatat otomatis pada tab TRN_PENGGANTI</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="invalHistoryTable">
+                <thead>
+                  <tr><th>Tanggal</th><th>Sesi / Kelas</th><th>Awal</th><th>Pengganti</th><th>Tipe</th><th>Alasan</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MASTER PENGAJAR -->
+        <section id="panel-pengajar" class="menu-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Data Master Pengajar &amp; Hak Akses Lokasi</div>
+                <div class="card-sub">Ubah sakelar izin secara langsung. Perubahan tersimpan ke tab MST_PENGAJAR.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnOpenAddTeacher"><svg class="ikon" aria-hidden="true"><use href="#i-person-plus"/></svg> Tambah Pengajar</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="teacherTable">
+                <thead>
+                  <tr>
+                    <th>Inisial</th>
+                    <th>Nama Lengkap</th>
+                    <th>Mata Pelajaran Diampu</th>
+                    <th>Sipirok</th>
+                    <th>Panyabungan</th>
+                    <th>Nias</th>
+                    <th>SMAS NI</th>
+                    <th>Batas / Minggu</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. KURIKULUM KELAS -->
+        <section id="panel-kurikulum" class="menu-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Daftar 16 Grup Kelas &amp; Ruangan</div>
+                  <div class="card-sub">Memantau ruangan bersama agar tidak terjadi bentrok fisik</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="kelasTable">
+                  <thead>
+                    <tr><th>Grup</th><th>Program</th><th>Ruangan</th><th>Lokasi</th><th>Materi Kurikulum</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-clock"/></svg> Aturan Jam Sesi per Hari</div>
+                  <div class="card-sub">Diambil dari tab MST_WAKTU</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="waktuTable">
+                  <thead>
+                    <tr><th>Hari</th><th>Sesi</th><th>Jam Siswa</th><th>Jam Pengajar</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. EKSPOR & ARSIP WA -->
+        <section id="panel-ekspor" class="menu-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Sinkronisasi &amp; Unduhan Jadwal</div>
+                  <div class="card-sub">Menulis ulang tab <strong>JADWAL_SISWA</strong> dan <strong>JADWAL_PENGAJAR</strong> di Google Sheets</div>
+                </div>
+              </div>
+              <p class="muted" style="margin-bottom:12px;">
+                Setelah disinkronkan, kedua tab output dapat langsung diunduh sebagai PDF atau gambar dari Google Sheets, maupun dicetak langsung dari halaman Matriks Jadwal.
+              </p>
+              <div class="alat-tombol">
+                <button class="btn btn-primary" id="btnExportSheets"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Sinkron ke Google Sheets</button>
+                <button class="btn btn-outline" id="btnExportCsvSiswa"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg> Unduh CSV Siswa</button>
+                <button class="btn btn-outline" id="btnExportCsvPengajar"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg> Unduh CSV Pengajar</button>
+                <button class="btn btn-outline" id="btnPrintFromExport"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg> Cetak / Simpan PDF</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ringkasan Siap Bagikan ke Grup WhatsApp</div>
+                  <div class="card-sub">Format ringkas untuk koordinator pengajar dan admin cabang</div>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnCopyWaWeekly"><svg class="ikon" aria-hidden="true"><use href="#i-clipboard"/></svg> Salin Ringkasan WA</button>
+              </div>
+              <div id="waWeeklyBox" class="wa-box">Memuat ringkasan jadwal...</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Edit Slot Manual -->
+  <div id="slotModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Edit Slot Jadwal Manual</div>
+      <div id="slotModalMeta" class="muted" style="margin-bottom:12px;"></div>
+      <div class="field-group" style="margin-bottom:10px;">
+        <label class="field-label" for="slotMapel">Mata Pelajaran</label>
+        <select id="slotMapel" class="select"></select>
+      </div>
+      <div class="field-group" style="margin-bottom:6px;">
+        <label class="field-label" for="slotGuru">Pengajar</label>
+        <select id="slotGuru" class="select"></select>
+      </div>
+      <div id="slotConflictNote" class="teks-merah catatan"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline-danger" id="btnClearSlot">Kosongkan Slot</button>
+        <button class="btn btn-outline" id="btnCloseSlotModal">Batal</button>
+        <button class="btn btn-primary" id="btnSaveSlot">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Pengajar -->
+  <div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Tambah Pengajar Baru</div>
+      <div class="grid-2 rapat">
+        <div class="field-group">
+          <label class="field-label" for="addTInisial">Inisial</label>
+          <input id="addTInisial" class="input" placeholder="Mis. AR" maxlength="5" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="addTMaxMinggu">Batas Sesi/Minggu</label>
+          <input id="addTMaxMinggu" type="number" class="input" value="12" min="1" max="18" />
+        </div>
+      </div>
+      <div class="field-group" style="margin-top:8px;">
+        <label class="field-label" for="addTNama">Nama Lengkap</label>
+        <input id="addTNama" class="input" placeholder="Masukkan nama asli pengajar" />
+      </div>
+      <div class="field-group" style="margin-top:8px;">
+        <label class="field-label" for="addTMapel">Kode Mapel (pisahkan koma)</label>
+        <input id="addTMapel" class="input" placeholder="Mis. PU, PPU, PBM" />
+      </div>
+      <div class="pilihan-izin">
+        <label><input type="checkbox" id="addTSipirok" /> Sipirok</label>
+        <label><input type="checkbox" id="addTPanya" /> Panyabungan</label>
+        <label><input type="checkbox" id="addTNias" /> Nias</label>
+        <label><input type="checkbox" id="addTNi" /> SMAS NI</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="btnCloseTeacherModal">Batal</button>
+        <button class="btn btn-primary" id="btnSaveTeacher">Simpan Pengajar</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
+  <script src="config.js"></script>
+  <script src="app.js?v=2026.12.27-5"></script>
+</body>
+</html>
