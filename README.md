@@ -4,7 +4,7 @@ Halaman web untuk koordinator jadwal KBM SSC Padangsidimpuan. Repo ini hanya ber
 
 | Berkas | Isi |
 | :--- | :--- |
-| `index.html` | Halaman masuk dan tujuh menu, termasuk formulir pengajar, luar kota, dan kelas |
+| `index.html` | Halaman masuk dan delapan menu, termasuk formulir pengajar, pengajar berhalangan, luar kota, kelas, dan hari libur |
 | `style.css` | Tampilan, termasuk untuk HP dan cetak |
 | `app.js` | Logika halaman |
 | `config.js` | Alamat server dan pilihan tata letak. **Hanya berkas ini yang perlu diubah.** |

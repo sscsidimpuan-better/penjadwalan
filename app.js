@@ -1,7 +1,7 @@
 /* Generator Jadwal KBM SSC Padangsidimpuan. Tampilan di GitHub Pages, data dan mesin jadwal di Apps Script. */
 'use strict';
 
-const VERSI = '2026.12.28-10'; // Harus sama dengan APP_VERSION di Config.gs
+const VERSI = '2026.12.28-13'; // Harus sama dengan APP_VERSION di Config.gs
 const PENGATURAN = window.JADWAL_CONFIG || {};
 
 /** Pilihan tampilan di perangkat ini. */
@@ -10,6 +10,7 @@ const APP_STATE = {
   mode: 'pengajar',   // 'pengajar' memuat inisial, 'siswa' tidak
   tampilan: 'pekan',  // 'pekan' = tabel enam hari, 'hari' = kartu satu hari
   hari: 0,            // urutan hari pada tampilan 'hari', 0 = Senin
+  lokasi: 'semua',    // lokasi yang ditampilkan di matriks, kelas, dan ekspor
   periodeAktif: '',
   kodeAkses: '',
   ingat: false,
@@ -17,12 +18,16 @@ const APP_STATE = {
   pengajarDibuka: null,
   tugasDibuka: null, // tugas luar kota yang sedang diubah, null untuk tugas baru
   kelasDibuka: '',
+  ruangDibuka: '',
+  jamDibuka: '',      // lokasi yang jam sesinya sedang diubah
+  halanganDibuka: null, // pengenal baris halangan yang sedang diubah, null untuk yang baru
+  liburDibuka: null,  // tanggal-tanggal libur yang sedang diubah, null untuk libur baru
   mapelBaru: []      // materi baru yang diketik di formulir kelas dan belum disimpan
 };
 
 /** Data terakhir dari server. Disimpan di perangkat supaya halaman langsung terisi saat dimuat ulang. */
 const DATA = {
-  master: { kelas: [], kelasNonaktif: [], ruangan: [], mapel: [], kurikulum: [], pengajar: [], pengajarNonaktif: [], waktu: [] },
+  master: { kelas: [], kelasNonaktif: [], ruangan: [], mapel: [], kurikulum: [], pengajar: [], pengajarNonaktif: [], waktu: [], waktuLokasi: {}, libur: [], daftarLibur: [], ketersediaan: [] },
   pekan: {}, // "2027-01-04" -> { jadwal, luarKota, validasi }
   riwayatPengganti: [],
   logs: [],
@@ -31,6 +36,15 @@ const DATA = {
 
 const VALIDASI_KOSONG = { totalSesi: 0, totalTarget: 0, totalKurang: 0, totalKonflik: 0, totalSelMerah: 0, conflicts: [], conflictCellMap: {}, kekurangan: [] };
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+/** Lokasi di luar Padangsidimpuan. Jadwal siswanya dipisah, sedangkan jadwal pengajarnya tetap satu. Harus sama dengan LokasiService.gs. */
+const INDUK = 'Padangsidimpuan';
+const LOKASI_INDUK = ['Pusat', 'SMAS NI', 'MAN 1', 'MAN 2'];
+const LOKASI_LUAR = {
+  'SMAN 2 Plus Sipirok': { kota: 'Sipirok', tab: 'JADWAL_SISWA_SPS' },
+  'MAN IC Tapanuli Selatan': { kota: 'Sipirok', tab: 'JADWAL_SISWA_ICTS' },
+  'Panyabungan': { kota: 'Panyabungan', tab: 'JADWAL_SISWA_PYB' }
+};
+const SEMUA_LOKASI = [INDUK].concat(Object.keys(LOKASI_LUAR));
 const LAYAR_KECIL = window.matchMedia('(max-width: 767.98px)');
 
 const MENU_META = {
@@ -38,8 +52,9 @@ const MENU_META = {
   dashboard: { title: 'Dashboard Ringkasan', sub: 'Beban mengajar, bentrok, tugas luar kota, dan perubahan terbaru.', pekan: true },
   luarkota: { title: 'Tugas Luar Kota', sub: 'Pengajar tidak dijadwalkan mengajar pada hari tugasnya.', pekan: true },
   pengganti: { title: 'Pengajar Pengganti', sub: 'Cari pengganti yang tidak bentrok saat pengajar berhalangan mendadak.', pekan: true },
-  pengajar: { title: 'Master Pengajar', sub: 'Mapel, kelas, izin lokasi, dan batas sesi tiap pengajar.' },
-  kurikulum: { title: 'Kelas dan Materi', sub: 'Ruangan, jam masuk, dan materi tiap kelas.' },
+  pengajar: { title: 'Master Pengajar', sub: 'Mapel, hari dan jam mengajar, kelas, izin lokasi, batas sesi, dan tanggal berhalangan tiap pengajar.' },
+  kurikulum: { title: 'Kelas dan Materi', sub: 'Kelas, materi, jam sesi, dan ruangan di tiap lokasi.' },
+  libur: { title: 'Hari Libur', sub: 'KBM tidak dijadwalkan pada tanggal ini, di semua lokasi.' },
   ekspor: { title: 'Ekspor & Arsip WA', sub: 'Tampilkan jadwal di Google Sheets, unduh, cetak, atau bagikan ke WhatsApp.', pekan: true }
 };
 
@@ -100,7 +115,7 @@ function simpanKePerangkat() {
   tulis(APP_STATE.ingat, KUNCI_DATA, JSON.stringify({ versi: VERSI, periode: p, hari: APP_STATE.hari, data: data }));
 }
 function simpanTampilan() {
-  tulis(true, KUNCI_TAMPILAN + document.documentElement.dataset.tata, JSON.stringify({ mode: APP_STATE.mode, tampilan: APP_STATE.tampilan }));
+  tulis(true, KUNCI_TAMPILAN + document.documentElement.dataset.tata, JSON.stringify({ mode: APP_STATE.mode, tampilan: APP_STATE.tampilan, lokasi: APP_STATE.lokasi }));
 }
 function lupakanPerangkat() {
   [true, false].forEach(tetap => { tulis(tetap, KUNCI_KODE, ''); tulis(tetap, KUNCI_DATA, ''); });
@@ -417,12 +432,44 @@ const materiKelas = kode => Array.from(new Set(DATA.master.kurikulum.filter(x =>
 /** Pengajar tanpa daftar kelas boleh masuk ke semua kelas. */
 const kelasDiajar = g => g.kelas_diajar || [];
 const bolehMasukKelas = (g, kode) => !kelasDiajar(g).length || kelasDiajar(g).includes(kode);
-const hariMasuk = k => (k.hari_kbm.length ? k.hari_kbm : HARI.slice(0, 5));
+/** Pengajar tanpa hari mengajar bisa mengajar pada semua hari dan jam. */
+const hariMengajar = g => g.hari_mengajar || [];
+const bisaMengajar = (g, hari, sesi) => {
+  const pilihan = (g.sesi_mengajar || {})[hari];
+  return !hariMengajar(g).length || (hariMengajar(g).includes(hari) && (!pilihan || pilihan.includes(sesi)));
+};
+const hariMasuk = k => (k.hari_kbm.length ? k.hari_kbm : k.belum_diatur ? [] : HARI.slice(0, 5));
 /** Sesi yang dipakai kelas ini pada satu hari. Kosong berarti kelas tidak masuk. */
 const sesiKelas = (k, hari) => {
   const pilihan = (k.sesi_kbm || {})[hari];
-  return hariMasuk(k).includes(hari) ? [1, 2, 3].filter(s => jamSesi(hari, s) && (!pilihan || pilihan.includes(s))) : [];
+  return hariMasuk(k).includes(hari) ? [1, 2, 3].filter(s => jamSesi(hari, s, '', k.lokasi) && (!pilihan || pilihan.includes(s))) : [];
 };
+
+// Lokasi
+const kelompokLokasi = lokasi => (LOKASI_LUAR[lokasi] ? lokasi : INDUK);
+/** Kota tempat kelas berada. Pengajar hanya mengajar di satu kota dalam satu hari, kecuali yang diizinkan di data pengajarnya. */
+const kotaLokasi = lokasi => (LOKASI_LUAR[lokasi] ? LOKASI_LUAR[lokasi].kota : INDUK);
+/** Izin yang diperlukan untuk mengajar di satu lokasi: [kolom, nama, isian di formulir pengajar]. */
+const izinLokasi = lokasi => IZIN.find(i => i[1] === (lokasi === 'SMAS NI' ? lokasi : kotaLokasi(lokasi))) || null;
+const lokasiTampil = () => (SEMUA_LOKASI.includes(APP_STATE.lokasi) ? [APP_STATE.lokasi] : SEMUA_LOKASI);
+const kelasDi = (daftar, lokasi) => daftar.filter(k => kelompokLokasi(k.lokasi) === lokasi);
+const ikutJamInduk = lokasi => !(DATA.master.waktuLokasi || {})[lokasi];
+
+/**
+ * Urutkan kelas menurut lokasi, lalu grup, lalu nomornya. Grup NI selalu pertama, sehingga kelas segrup selalu berdampingan.
+ * Aturannya sama dengan urutkanKelas_ di LokasiService.gs, supaya kelas yang baru disimpan langsung berada di tempatnya.
+ */
+function urutkanKelas(daftar) {
+  const grupDari = k => (k.kode_kelas.toUpperCase().match(/^[A-Z]+/) || ['angka'])[0];
+  const grup = Array.from(new Set(['NI'].concat(daftar.map(grupDari))));
+  const angka = n => String(n).padStart(6, '0');
+  // Kelas reguler berkode angka dari tingkat tertinggi: 2xx (kelas 11), 1xx (kelas 10), 9xx (kelas 9)
+  const tingkat = k => { const awal = Number((k.kode_kelas.match(/^\d/) || [''])[0]); return awal ? 20 - (awal <= 3 ? awal + 9 : awal) : 0; };
+  const kunci = k => angka(SEMUA_LOKASI.indexOf(kelompokLokasi(k.lokasi))) + angka(grup.indexOf(grupDari(k))) + angka(tingkat(k)) + k.kode_kelas.toUpperCase().replace(/\d+/g, angka);
+  return daftar.map(k => [kunci(k), k]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(x => x[1]);
+}
+
+const liburPada = tanggal => (DATA.master.libur || []).find(l => l.tanggal === tanggal) || null;
 const kunciSlot = s => `${s.tanggal}|${s.sesi_ke}|${s.kode_kelas}`;
 const namaPengajar = g => g.inisial + (g.nama_lengkap ? ' — ' + g.nama_lengkap : '');
 
@@ -436,8 +483,9 @@ function sebutHari(hari) {
   }).join(', ');
 }
 
-function jamSesi(hari, sesi, mode) {
-  const w = DATA.master.waktu.find(x => x.hari === hari && x.sesi_ke === sesi);
+/** Jam satu sesi. Lokasi yang jamnya tidak diatur sendiri mengikuti jam Padangsidimpuan. */
+function jamSesi(hari, sesi, mode, lokasi) {
+  const w = ((DATA.master.waktuLokasi || {})[lokasi] || DATA.master.waktu).find(x => x.hari === hari && x.sesi_ke === sesi);
   return w ? fmtJam((mode || APP_STATE.mode) === 'siswa' ? w.jam_siswa : w.jam_pengajar) : '';
 }
 
@@ -471,6 +519,11 @@ function terimaPekan(periode, res) {
     luarKota: res.luarKota || lama.luarKota,
     validasi: res.validasi || lama.validasi
   };
+}
+/** Ganti bagian data master yang disertakan server dalam jawabannya. */
+function terimaMaster(res) {
+  Object.keys(DATA.master).filter(k => res[k]).forEach(k => { DATA.master[k] = res[k]; });
+  if (res.riwayatPengganti) DATA.riwayatPengganti = res.riwayatPengganti;
 }
 function terimaSemua(res) {
   DATA.master = res.master;
@@ -565,7 +618,7 @@ function bukaMenu(buka) {
 // Hanya panel yang sedang dibuka yang digambar. Panel lain digambar saat dibuka.
 const GAMBAR = {
   matriks: renderMatrix, dashboard: renderDashboard, luarkota: renderLuarKota, pengganti: renderPengganti,
-  pengajar: renderTeachers, kurikulum: renderKurikulum, ekspor: renderExportSummary
+  pengajar: renderTeachers, kurikulum: renderKurikulum, libur: renderLibur, ekspor: renderExportSummary
 };
 const perluDigambar = new Set(Object.keys(GAMBAR));
 
@@ -587,10 +640,20 @@ function gambarPanel() {
 
   // Sakelar izin dan tombol hari digambar ulang setelah diketuk, jadi fokus papan ketiknya dikembalikan.
   const aktif = document.activeElement;
-  const fokus = aktif && aktif.matches('.t-flag, .pil-hari') ? JSON.stringify(aktif.dataset) : '';
+  const fokus = aktif && aktif.matches('.t-flag, .pil-hari, .pil-lokasi') ? JSON.stringify(aktif.dataset) : '';
   GAMBAR[APP_STATE.menu]();
-  const pengganti = fokus && qsa('.t-flag, .pil-hari').find(el => JSON.stringify(el.dataset) === fokus);
+  const pengganti = fokus && qsa('.t-flag, .pil-hari, .menu-panel.active .pil-lokasi').find(el => JSON.stringify(el.dataset) === fokus);
   if (pengganti) pengganti.focus({ preventScroll: true });
+}
+
+/** Pilihan lokasi di atas matriks, daftar kelas, dan ekspor. `catatan` menghasilkan keterangan kecil di tiap pilihan. */
+function gambarPilihanLokasi(wadah, catatan) {
+  const nama = ['semua'].concat(SEMUA_LOKASI);
+  qs(wadah).innerHTML = nama.map(l => {
+    const isi = catatan(l === 'semua' ? SEMUA_LOKASI : [l]);
+    return `<button class="pil-lokasi" data-lokasi="${esc(l)}" aria-pressed="${l === 'semua' ? lokasiTampil().length > 1 : APP_STATE.lokasi === l}">${
+      l === 'semua' ? 'Semua lokasi' : esc(l)}${isi ? ` <em class="${isi.gaya || ''}">${esc(isi.teks)}</em>` : ''}</button>`;
+  }).join('');
 }
 
 /** Tulisan untuk daftar kosong. Dibedakan antara memang kosong dan datanya belum sampai. */
@@ -616,7 +679,6 @@ function kalimatRingkas(p) {
 function renderMatrix() {
   const p = pekanIni();
   const v = p.validasi;
-  const kelasList = DATA.master.kelas;
   qs('#panel-matriks').dataset.tampilan = APP_STATE.tampilan;
   qs('#panel-matriks').classList.toggle('memuat', !p.ada && KEADAAN.mengambil > 0);
   qsa('button[data-tampilan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tampilan === APP_STATE.tampilan)));
@@ -625,10 +687,23 @@ function renderMatrix() {
   const ringkas = qs('#matriksBanner');
   ringkas.className = 'ringkas ' + (!p.ada || !p.jadwal.length ? '' : v.totalKonflik ? 'merah' : v.totalKurang ? 'kuning' : 'hijau');
   ringkas.innerHTML = kalimatRingkas(p);
-  qs('#printTitle').textContent = `JADWAL KBM SSC PADANGSIDIMPUAN · ${fmtPekan(APP_STATE.periodeAktif)}`;
 
-  const slot = {};
-  p.jadwal.forEach(j => { slot[kunciSlot(j)] = j; });
+  const slot = {}, berisi = new Set();
+  p.jadwal.forEach(j => { slot[kunciSlot(j)] = j; berisi.add(j.kode_kelas); });
+  // Kelas yang hari dan jamnya belum diisi baru muncul di papan setelah diatur
+  const belum = DATA.master.kelas.filter(k => k.belum_diatur && !berisi.has(k.kode_kelas));
+  const kelasList = DATA.master.kelas.filter(k => !belum.includes(k));
+  const lokasiSesi = {};
+  DATA.master.kelas.forEach(k => { lokasiSesi[k.kode_kelas] = kelompokLokasi(k.lokasi); });
+  gambarPilihanLokasi('#lokasiMatriks', lokasi => {
+    const isi = p.jadwal.filter(j => lokasi.includes(lokasiSesi[j.kode_kelas]));
+    const bentrok = isi.filter(j => v.conflictCellMap[kunciSlot(j)]).length;
+    return bentrok ? { teks: bentrok, gaya: 'merah' } : null;
+  });
+  qs('#belumDiatur').hidden = !belum.length || !p.ada;
+  qs('#belumDiatur').innerHTML = `${belum.length} kelas di ${esc(sebutDaftar(SEMUA_LOKASI.filter(l => kelasDi(belum, l).length)))} belum ikut dijadwalkan, karena hari, jam, dan materinya belum diisi.
+    <a href="#kurikulum">Isi di menu Kelas</a>`;
+
   gambarTabelPekan(p, slot, kelasList);
   gambarPapanHari(p, slot, kelasList);
 
@@ -648,6 +723,9 @@ function renderMatrix() {
     </div>`).join('');
 }
 
+/** ['A', 'B', 'C'] menjadi "A, B, dan C". */
+const sebutDaftar = d => (d.length < 3 ? d.join(' dan ') : d.slice(0, -1).join(', ') + ', dan ' + d[d.length - 1]);
+
 /** Kelas gaya dan keterangan satu slot terisi, dipakai tabel pekan dan papan hari. */
 function sifatSlot(hit, p) {
   const alasan = (APP_STATE.mode === 'pengajar' && p.validasi.conflictCellMap[kunciSlot(hit)]) || [];
@@ -660,99 +738,141 @@ function sifatSlot(hit, p) {
   };
 }
 
+/** Satu tabel untuk tiap lokasi, karena jam sesi dan siswanya berbeda. Saat dicetak, tiap lokasi mendapat halaman sendiri. */
 function gambarTabelPekan(p, slot, kelasList) {
-  if (!kelasList.length) {
-    qs('#matrixHead').innerHTML = '';
-    qs('#matrixFoot').innerHTML = '';
-    qs('#matrixBody').innerHTML = `<tr><td class="tabel-kosong">${DATA.diambil ? 'Belum ada kelas aktif. Tambahkan di menu Kelas.' : ''}</td></tr>`;
-    return;
-  }
-  qs('#matrixHead').innerHTML = `
+  const tampil = lokasiTampil();
+  const blok = tampil.map(lokasi => ({ lokasi: lokasi, kelas: kelasDi(kelasList, lokasi) }))
+    .filter((b, i) => b.kelas.length || tampil.length === 1 || (!kelasList.length && !i));
+  qs('#tabelLokasi').innerHTML = blok.map((b, i) => {
+    const id = i ? () => '' : nama => ` id="${nama}"`; // tabel pertama diberi nama
+    const judul = `<div class="print-title"${id('printTitle')}>JADWAL KBM SSC ${esc(b.lokasi.toUpperCase())} · ${esc(fmtPekan(APP_STATE.periodeAktif))}</div>`;
+    if (!b.kelas.length) return `<div class="blok-lokasi no-print">${judul}<div class="matrix-wrap"><p class="tabel-kosong">${kalimatTanpaKelas(b.lokasi)}</p></div></div>`;
+    return `<div class="blok-lokasi" data-lokasi="${esc(b.lokasi)}" data-jumlah="${b.kelas.length}">${judul}
+      ${blok.length > 1 || b.lokasi !== INDUK ? `<h3 class="judul-lokasi no-print">${esc(b.lokasi)} <span>${b.kelas.length} kelas</span></h3>` : ''}
+      <div class="matrix-wrap"><table class="matrix"${id('matrixTable')}>${isiTabelPekan(p, slot, b.kelas, b.lokasi, id)}</table></div>
+    </div>`;
+  }).join('');
+  aturLebarTabel();
+}
+
+function kalimatTanpaKelas(lokasi) {
+  if (!DATA.diambil) return '';
+  return kelasDi(DATA.master.kelas, lokasi).length
+    ? `Kelas di ${esc(lokasi)} belum bisa dijadwalkan. Isi hari, jam, dan materinya di <a href="#kurikulum">menu Kelas</a>.`
+    : `Belum ada kelas aktif di ${esc(lokasi)}. Tambahkan di <a href="#kurikulum">menu Kelas</a>.`;
+}
+
+function isiTabelPekan(p, slot, kelasList, lokasi, id) {
+  const kepala = `<thead${id('matrixHead')}>
     <tr>
       <th class="kolom-hari" scope="col">Hari</th>
       <th class="kolom-jam" scope="col">Jam</th>
       ${kelasList.map(k => `<th scope="col">${esc(k.kode_kelas)}</th>`).join('')}
-    </tr>`;
+    </tr></thead>`;
 
-  qs('#matrixBody').innerHTML = HARI.map((hari, dIdx) => {
+  const isi = HARI.map((hari, dIdx) => {
     const tanggal = addDaysIso(APP_STATE.periodeAktif, dIdx);
-    return [1, 2, 3].map(sesi => `<tr>${sesi === 1 ? `<th class="day-col kolom-hari" scope="rowgroup" rowspan="3"><div>${hari}<br><span>${esc(fmtDateId(tanggal))}</span></div></th>` : ''}
-      <td class="time-col kolom-jam">${esc(jamSesi(hari, sesi))}</td>${kelasList.map(k => {
-        const data = `data-tgl="${tanggal}" data-sesi="${sesi}" data-kelas="${esc(k.kode_kelas)}"`;
-        const hit = slot[`${tanggal}|${sesi}|${k.kode_kelas}`];
-        if (!hit) {
-          return sesiKelas(k, hari).includes(sesi) ? `<td class="slot-cell buka-slot empty" ${data} title="Klik untuk mengisi">–</td>`
-            : `<td class="slot-cell buka-slot empty tutup" ${data} title="${esc(k.kode_kelas)} tidak masuk pada jam ini"></td>`;
-        }
-        const s = sifatSlot(hit, p);
-        return `<td class="slot-cell buka-slot${s.kelas}" ${data} title="${esc(s.tip)}"><span class="slot-mapel">${esc(namaMapel(hit.kode_mapel))}</span>${
-          APP_STATE.mode === 'pengajar' ? `<span class="slot-guru">${esc(hit.inisial_pengajar)}</span>` : ''}</td>`;
-      }).join('')}</tr>`).join('');
+    const libur = liburPada(tanggal);
+    const kosongLibur = libur && !kelasList.some(k => [1, 2, 3].some(sesi => slot[`${tanggal}|${sesi}|${k.kode_kelas}`]));
+    return [1, 2, 3].map(sesi => `<tr>${sesi === 1 ? `<th class="day-col kolom-hari" scope="rowgroup" rowspan="3"><div>${hari}<br><span>${esc(fmtDateId(tanggal))}</span>${
+        libur && !kosongLibur ? '<br><span class="tanda-libur">Libur</span>' : ''}</div></th>` : ''}
+      <td class="time-col kolom-jam">${esc(jamSesi(hari, sesi, '', lokasi))}</td>${
+        kosongLibur ? (sesi === 1 ? `<td class="sel-libur" rowspan="3" colspan="${kelasList.length}"><strong>LIBUR</strong> ${esc(libur.keterangan)}</td>` : '')
+        : kelasList.map(k => selPekan(p, slot, k, hari, tanggal, sesi)).join('')}</tr>`).join('');
   }).join('');
 
-  qs('#matrixFoot').innerHTML = `<tr><td colspan="2" class="kolom-hari">Ruangan</td>${kelasList.map(k => `<td>${esc(k.ruangan)}</td>`).join('')}</tr>`;
-  aturLebarTabel();
+  return `${kepala}<tbody${id('matrixBody')}>${isi}</tbody>
+    <tfoot${id('matrixFoot')}><tr><td colspan="2" class="kolom-hari">Ruangan</td>${kelasList.map(k => `<td>${esc(k.ruangan)}</td>`).join('')}</tr></tfoot>`;
+}
+
+function selPekan(p, slot, k, hari, tanggal, sesi) {
+  const data = `data-tgl="${tanggal}" data-sesi="${sesi}" data-kelas="${esc(k.kode_kelas)}"`;
+  const hit = slot[`${tanggal}|${sesi}|${k.kode_kelas}`];
+  if (!hit) {
+    return sesiKelas(k, hari).includes(sesi) ? `<td class="slot-cell buka-slot empty" ${data} title="Klik untuk mengisi">–</td>`
+      : `<td class="slot-cell buka-slot empty tutup" ${data} title="${esc(k.kode_kelas)} tidak masuk pada jam ini"></td>`;
+  }
+  const s = sifatSlot(hit, p);
+  return `<td class="slot-cell buka-slot${s.kelas}" ${data} title="${esc(s.tip)}"><span class="slot-mapel">${esc(namaMapel(hit.kode_mapel))}</span>${
+    APP_STATE.mode === 'pengajar' ? `<span class="slot-guru">${esc(hit.inisial_pengajar)}</span>` : ''}</td>`;
 }
 
 /**
  * Kata tidak pernah dipotong, jadi huruf tabel mengikuti kata terpanjang yang sedang tampil.
- * Bila dengan huruf terkecil pun tidak muat, tabelnya digeser ke samping.
+ * Bila dengan huruf terkecil pun tidak muat, tabelnya digeser ke samping. Tabel berkolom sedikit tidak dilebarkan sampai tepi.
  */
-const HURUF_SLOT_TERKECIL = 10.5;
+const HURUF_SLOT_TERKECIL = 10.5, LEBAR_KOLOM_TERLEBAR = 190;
 const pengukurHuruf = document.createElement('canvas').getContext('2d');
 function aturLebarTabel() {
-  const panel = qs('#panel-matriks');
-  const kelasList = DATA.master.kelas;
-  if (!kelasList.length || !panel.clientWidth) return;
+  const lebar = qs('#panel-matriks').clientWidth;
+  if (!lebar) return;
   pengukurHuruf.font = '600 100px ' + getComputedStyle(document.body).fontFamily;
   const terpanjang = teks => Math.max(0, ...teks.join(' ').split(/\s+/).map(kata => pengukurHuruf.measureText(kata).width / 100)) * 1.02;
-  const kata = terpanjang(Array.from(new Set(pekanIni().jadwal.map(j => namaMapel(j.kode_mapel)))));
-  const lebarKolom = (panel.clientWidth - 154) / kelasList.length - 5; // 154 = kolom hari dan jam, 5 = jarak tepi sel
-  const huruf = Math.min(14, kata ? lebarKolom / kata : 14, Math.max(HURUF_SLOT_TERKECIL, panel.clientWidth * 0.135 / kelasList.length));
-  const muat = huruf >= HURUF_SLOT_TERKECIL && lebarKolom >= terpanjang(kelasList.map(k => k.kode_kelas)) * 13;
-  panel.classList.toggle('muat-selebar', muat);
-  qs('#matrixTable').style.setProperty('--huruf-slot', (muat ? Math.floor(huruf * 10) / 10 : 12) + 'px');
+  qsa('.blok-lokasi[data-jumlah]').forEach(blok => {
+    const jumlah = Number(blok.dataset.jumlah);
+    const teks = el => el.textContent;
+    const kata = terpanjang(Array.from(new Set(Array.from(blok.querySelectorAll('.slot-mapel'), teks))));
+    const lebarKolom = Math.min(LEBAR_KOLOM_TERLEBAR, (lebar - 154) / jumlah) - 5; // 154 = kolom hari dan jam, 5 = jarak tepi sel
+    const huruf = Math.min(14, kata ? lebarKolom / kata : 14, Math.max(HURUF_SLOT_TERKECIL, lebar * 0.135 / jumlah));
+    const muat = huruf >= HURUF_SLOT_TERKECIL && lebarKolom >= terpanjang(Array.from(blok.querySelectorAll('thead th[scope]'), teks)) * 13;
+    blok.classList.toggle('muat-selebar', muat);
+    blok.style.setProperty('--lebar-tabel', `${154 + jumlah * LEBAR_KOLOM_TERLEBAR}px`);
+    blok.style.setProperty('--huruf-slot', (muat ? Math.floor(huruf * 10) / 10 : 12) + 'px');
+  });
 }
 
 function gambarPapanHari(p, slot, kelasList) {
   const papan = qs('#papanHari');
-  if (!kelasList.length || APP_STATE.tampilan !== 'hari') { papan.innerHTML = ''; return; }
+  if (APP_STATE.tampilan !== 'hari') { papan.innerHTML = ''; return; }
+  const blok = lokasiTampil().map(lokasi => ({ lokasi: lokasi, kelas: kelasDi(kelasList, lokasi) })).filter(b => b.kelas.length);
+  if (!blok.length) { papan.innerHTML = `<div class="card"><p class="muted">${kalimatTanpaKelas(lokasiTampil()[0])}</p></div>`; return; }
+  const kelasTampil = new Set(blok.flatMap(b => b.kelas.map(k => k.kode_kelas)));
+  const jadwal = p.jadwal.filter(j => kelasTampil.has(j.kode_kelas));
   const tab = HARI.map((hari, i) => {
     const tanggal = addDaysIso(APP_STATE.periodeAktif, i);
-    const isi = p.jadwal.filter(j => j.tanggal === tanggal);
+    const isi = jadwal.filter(j => j.tanggal === tanggal);
     const bentrok = isi.filter(j => p.validasi.conflictCellMap[kunciSlot(j)]).length;
     return `<button class="tab-hari" role="tab" data-hari="${i}" aria-selected="${i === APP_STATE.hari}">
       <strong>${hari}</strong><span>${esc(fmtDateId(tanggal).replace(/ \d{4}$/, ''))}</span>
-      <em class="${bentrok ? 'merah' : ''}">${bentrok ? bentrok + ' bentrok' : isi.length ? isi.length + ' sesi' : 'kosong'}</em></button>`;
+      <em class="${bentrok ? 'merah' : ''}">${bentrok ? bentrok + ' bentrok' : isi.length ? isi.length + ' sesi' : liburPada(tanggal) ? 'libur' : 'kosong'}</em></button>`;
   }).join('');
 
   const hari = HARI[APP_STATE.hari];
   const tanggal = addDaysIso(APP_STATE.periodeAktif, APP_STATE.hari);
+  const libur = liburPada(tanggal);
+  const kepala = `<div class="tab-hari-baris" role="tablist" aria-label="Pilih hari">${tab}</div>` +
+    (libur ? `<p class="kotak-libur"><strong>Libur</strong> ${esc(libur.keterangan)}</p>` : '');
+  if (libur && !jadwal.some(j => j.tanggal === tanggal)) { papan.innerHTML = kepala; return; }
   const kolom = [1, 2, 3].map(sesi => {
-    const jam = jamSesi(hari, sesi);
-    const isi = [], kosong = [];
-    kelasList.forEach(k => {
-      const data = `data-tgl="${tanggal}" data-sesi="${sesi}" data-kelas="${esc(k.kode_kelas)}"`;
-      const hit = slot[`${tanggal}|${sesi}|${k.kode_kelas}`];
-      if (!hit) {
-        if (sesiKelas(k, hari).includes(sesi)) kosong.push(`<button class="kelas-kosong buka-slot" ${data}>${esc(k.kode_kelas)}</button>`);
-        return;
-      }
-      const s = sifatSlot(hit, p);
-      isi.push(`<button class="kartu-slot buka-slot${s.kelas}" ${data} title="${esc(s.tip)}">
-        <span class="kartu-kelas">${esc(k.kode_kelas)}</span>
-        <span class="kartu-mapel">${esc(namaMapel(hit.kode_mapel))}</span>
-        <span class="kartu-bawah">${APP_STATE.mode === 'pengajar' ? `<span class="slot-guru">${esc(hit.inisial_pengajar)}</span>` : ''}<span class="kartu-ruang">${esc(k.ruangan)}</span></span>
-        ${s.alasan.length ? `<span class="kartu-alasan">${esc(s.alasan.join('; '))}</span>` : ''}
-      </button>`);
-    });
+    const kosong = [];
+    const isi = blok.map(b => {
+      const kartu = [];
+      b.kelas.forEach(k => {
+        const data = `data-tgl="${tanggal}" data-sesi="${sesi}" data-kelas="${esc(k.kode_kelas)}"`;
+        const hit = slot[`${tanggal}|${sesi}|${k.kode_kelas}`];
+        if (!hit) {
+          if (sesiKelas(k, hari).includes(sesi)) kosong.push(`<button class="kelas-kosong buka-slot" ${data}>${esc(k.kode_kelas)}</button>`);
+          return;
+        }
+        const s = sifatSlot(hit, p);
+        kartu.push(`<button class="kartu-slot buka-slot${s.kelas}" ${data} title="${esc(s.tip)}">
+          <span class="kartu-kelas">${esc(k.kode_kelas)}</span>
+          <span class="kartu-mapel">${esc(namaMapel(hit.kode_mapel))}</span>
+          <span class="kartu-bawah">${APP_STATE.mode === 'pengajar' ? `<span class="slot-guru">${esc(hit.inisial_pengajar)}</span>` : ''}<span class="kartu-ruang">${esc(k.ruangan)}</span></span>
+          ${s.alasan.length ? `<span class="kartu-alasan">${esc(s.alasan.join('; '))}</span>` : ''}
+        </button>`);
+      });
+      if (!kartu.length || blok.length === 1) return kartu.join('');
+      const jam = jamSesi(hari, sesi, '', b.lokasi);
+      return `<h4 class="sub-lokasi">${esc(b.lokasi)}${jam !== jamSesi(hari, sesi) ? ` <span>${esc(jam)}</span>` : ''}</h4>${kartu.join('')}`;
+    }).join('');
     return `<section class="kolom-sesi">
-      <h3>Sesi ${sesi} <span>${esc(jam || 'tidak ada jam')}</span></h3>
-      ${isi.join('') || '<p class="muted sesi-kosong">Tidak ada kelas pada sesi ini.</p>'}
+      <h3>Sesi ${sesi} <span>${esc(jamSesi(hari, sesi, '', blok.length === 1 ? blok[0].lokasi : '') || 'tidak ada jam')}</span></h3>
+      ${isi || '<p class="muted sesi-kosong">Tidak ada kelas pada sesi ini.</p>'}
       ${kosong.length ? `<div class="daftar-kosong"><span class="muted">Isi kelas lain:</span> ${kosong.join('')}</div>` : ''}
     </section>`;
   }).join('');
-  papan.innerHTML = `<div class="tab-hari-baris" role="tablist" aria-label="Pilih hari">${tab}</div><div class="papan-sesi">${kolom}</div>`;
+  papan.innerHTML = `${kepala}<div class="papan-sesi">${kolom}</div>`;
 }
 
 // --- Dialog ---
@@ -778,8 +898,9 @@ function openSlotModal(tanggal, sesi, kodeKelas) {
   const kelas = kelasObj(kodeKelas);
   APP_STATE.slotDibuka = slot;
   qs('#slotModalJudul').textContent = `${ada ? 'Ubah' : 'Isi'} slot ${kodeKelas}`;
-  qs('#slotModalMeta').textContent = `${getDayName(tanggal)}, ${fmtDateId(tanggal)} · Sesi ${sesi} (${jamSesi(getDayName(tanggal), sesi) || 'tanpa jam'}) · Ruang ${kelas ? kelas.ruangan : '-'}`
-    + (kelas && !sesiKelas(kelas, getDayName(tanggal)).includes(sesi) ? ` · Di luar jam masuk ${kodeKelas}` : '');
+  qs('#slotModalMeta').textContent = `${getDayName(tanggal)}, ${fmtDateId(tanggal)} · Sesi ${sesi} (${jamSesi(getDayName(tanggal), sesi, '', kelas && kelas.lokasi) || 'tanpa jam'}) · Ruang ${kelas ? kelas.ruangan : '-'}`
+    + (kelas && !sesiKelas(kelas, getDayName(tanggal)).includes(sesi) ? ` · Di luar jam masuk ${kodeKelas}` : '')
+    + (liburPada(tanggal) ? ` · Libur ${liburPada(tanggal).keterangan}` : '');
 
   const diajarkan = materiKelas(kodeKelas);
   const pilihan = diajarkan.length ? DATA.master.mapel.filter(m => diajarkan.includes(m.kode_mapel) || (ada && ada.kode_mapel === m.kode_mapel)) : DATA.master.mapel;
@@ -798,12 +919,23 @@ function openSlotModal(tanggal, sesi, kodeKelas) {
 function isiPilihanGuru(terpilih) {
   const s = APP_STATE.slotDibuka;
   const mapel = qs('#slotMapel').value;
-  const halangan = {}, p = pekanIni();
+  const halangan = {}, p = pekanIni(), hari = getDayName(s.tanggal);
+  const kelas = kelasObj(s.kode_kelas), lokasi = kelas ? kelas.lokasi : '', kota = kotaLokasi(lokasi), izin = izinLokasi(lokasi);
+  // Yang ditulis belakangan menggantikan keterangan sebelumnya
+  p.jadwal.filter(j => j.tanggal === s.tanggal && j.kode_kelas !== s.kode_kelas).forEach(j => {
+    const lain = kelasObj(j.kode_kelas), kotaLain = kotaLokasi(lain && lain.lokasi);
+    if (kotaLain !== kota && !(guruObj(j.inisial_pengajar) || {}).boleh_dua_kota) halangan[j.inisial_pengajar] = `mengajar di ${kotaLain} pada hari ini`;
+  });
   p.jadwal.forEach(j => {
     if (j.tanggal === s.tanggal && j.sesi_ke === s.sesi_ke && j.kode_kelas !== s.kode_kelas) halangan[j.inisial_pengajar] = 'mengajar ' + j.kode_kelas;
   });
-  p.luarKota.filter(t => t.hari.includes(getDayName(s.tanggal))).forEach(t => { halangan[t.inisial] = 'bertugas di ' + t.kota; });
-  DATA.master.pengajar.filter(g => !bolehMasukKelas(g, s.kode_kelas)).forEach(g => { halangan[g.inisial] = 'tidak ditugaskan di kelas ini'; });
+  p.luarKota.filter(t => t.hari.includes(hari) && t.kota !== kota).forEach(t => { halangan[t.inisial] = 'bertugas di ' + t.kota; });
+  DATA.master.pengajar.forEach(g => {
+    if (!bisaMengajar(g, hari, s.sesi_ke)) halangan[g.inisial] = 'tidak bisa mengajar pada jam ini';
+    if (sedangBerhalangan(g.inisial, s.tanggal, s.sesi_ke)) halangan[g.inisial] = 'berhalangan pada tanggal ini';
+    if (!bolehMasukKelas(g, s.kode_kelas)) halangan[g.inisial] = 'tidak ditugaskan di kelas ini';
+    if (izin && !g[izin[0]]) halangan[g.inisial] = 'belum berizin ' + izin[1];
+  });
   const opsi = g => `<option value="${esc(g.inisial)}">${esc(namaPengajar(g))}${halangan[g.inisial] ? ` (${esc(halangan[g.inisial])})` : ''}</option>`;
   const pengampu = DATA.master.pengajar.filter(g => g.daftar_mapel.includes(mapel));
   const lain = DATA.master.pengajar.filter(g => !g.daftar_mapel.includes(mapel));
@@ -864,7 +996,7 @@ function renderDashboard() {
   const kartu = (label, nilai, catatan, gaya) =>
     `<div class="kpi-card ${gaya || ''}"><div class="kpi-label">${label}</div><div class="kpi-value">${nilai}</div><div class="kpi-note">${catatan}</div></div>`;
   qs('#dashboardKpis').innerHTML =
-    kartu('Sesi terjadwal', v.totalSesi, v.totalKurang ? `${v.totalKurang} sesi belum terisi` : `untuk ${DATA.master.kelas.length} kelas`) +
+    kartu('Sesi terjadwal', v.totalSesi, v.totalKurang ? `${v.totalKurang} sesi belum terisi` : `untuk ${DATA.master.kelas.filter(k => !k.belum_diatur).length} kelas`) +
     kartu('Bentrok', v.totalKonflik, v.totalKonflik ? 'Perlu diperbaiki di Matriks Jadwal' : 'Tidak ada yang bertabrakan', v.totalKonflik ? 'red' : '') +
     kartu('Tugas luar kota', p.luarKota.length, !berangkat.length ? 'pada pekan ini' : berangkat.length > 4 ? berangkat.length + ' pengajar' : esc(berangkat.join(', '))) +
     kartu('Sesi diganti', DATA.riwayatPengganti.filter(r => seninDari(r.tanggal) === APP_STATE.periodeAktif).length, 'pengajar pengganti pada pekan ini');
@@ -892,7 +1024,9 @@ function renderDashboard() {
 }
 const NAMA_AKSI = {
   GENERATE_OTOMATIS: 'Generate', EDIT_MANUAL: 'Edit slot', INVAL: 'Pengganti', TAMBAH_LUAR_KOTA: 'Luar kota', UBAH_LUAR_KOTA: 'Luar kota',
-  HAPUS_LUAR_KOTA: 'Luar kota', TAMBAH_PENGAJAR: 'Pengajar', EDIT_PENGAJAR: 'Pengajar', TAMBAH_KELAS: 'Kelas', EDIT_KELAS: 'Kelas'
+  HAPUS_LUAR_KOTA: 'Luar kota', TAMBAH_PENGAJAR: 'Pengajar', EDIT_PENGAJAR: 'Pengajar', TAMBAH_KELAS: 'Kelas', EDIT_KELAS: 'Kelas',
+  UBAH_JAM: 'Jam sesi', TAMBAH_RUANGAN: 'Ruangan', EDIT_RUANGAN: 'Ruangan', TAMBAH_LIBUR: 'Libur', UBAH_LIBUR: 'Libur', HAPUS_LIBUR: 'Libur',
+  TAMBAH_HALANGAN: 'Berhalangan', UBAH_HALANGAN: 'Berhalangan', HAPUS_HALANGAN: 'Berhalangan'
 };
 
 // --- 3. Tugas Luar Kota ---
@@ -1140,12 +1274,33 @@ function applySubstitute(btn) {
 // --- 5. Master Pengajar ---
 const IZIN = [['bisa_sipirok', 'Sipirok', '#tSipirok'], ['bisa_panyabungan', 'Panyabungan', '#tPanya'], ['bisa_nias', 'Nias', '#tNias'], ['boleh_nurul_ilmi', 'SMAS NI', '#tNi']];
 
+/** "Senin, Kamis mulai 15.15" lalu "Selasa mulai 17.00". Hari yang jamnya sama disebut bersama. */
+function sebutJamMengajar(g) {
+  const grup = {};
+  hariMengajar(g).forEach(h => {
+    const ada = [1, 2, 3].filter(s => jamSesi(h, s, 'pengajar'));
+    const bisa = ada.filter(s => bisaMengajar(g, h, s));
+    if (!bisa.length) return;
+    const sampaiAkhir = bisa.length === ada.length - ada.indexOf(bisa[0]);
+    const jam = sampaiAkhir ? 'mulai ' + jamSesi(h, bisa[0], 'pengajar').split('–')[0] : 'sesi ' + sebutDaftar(bisa.map(String)) + ' saja';
+    (grup[jam] = grup[jam] || []).push(h);
+  });
+  return Object.keys(grup).map(jam => `${sebutHari(grup[jam])} ${jam}`);
+}
+
 function renderTeachers() {
+  renderHalangan();
+  const halangan = kelompokHalangan().filter(r => !halanganLewat(r));
+  const tanggalHalangan = g => {
+    const milik = halangan.filter(r => r.inisial === g.inisial).map(r => sebutTanggalHalangan(r) + (r.sesi.length ? ' ' + sebutSesiHalangan(r) : ''));
+    return milik.slice(0, 2).join('; ') + (milik.length > 2 ? `; dan ${milik.length - 2} lagi` : '');
+  };
   qs('#teacherTable tbody').innerHTML = semuaPengajar().map(g => `
     <tr class="${g.status_aktif ? '' : 'nonaktif'}${g.dikirim ? ' dikirim' : ''}">
       <td data-l="Inisial"><strong>${esc(g.inisial)}</strong></td>
       <td data-l="Nama">${g.nama_lengkap ? esc(g.nama_lengkap) : '<span class="muted">belum diisi</span>'}${g.status_aktif ? '' : ' <span class="chip">Nonaktif</span>'}</td>
-      <td data-l="Mapel">${esc(g.daftar_mapel.map(namaMapel).join(', ')) || '<span class="chip chip-amber">belum diisi</span>'}<div class="kelas-diajar"><strong>Kelas:</strong> ${esc(kelasDiajar(g).join(', ')) || 'semua'}</div></td>
+      <td data-l="Mapel">${esc(g.daftar_mapel.map(namaMapel).join(', ')) || '<span class="chip chip-amber">belum diisi</span>'}<div class="kelas-diajar"><strong>Kelas:</strong> ${esc(kelasDiajar(g).join(', ')) || 'semua'}</div><div class="kelas-diajar"><strong>Jam:</strong> ${esc(sebutJamMengajar(g).join('; ')) || 'semua hari dan jam'}</div>${g.boleh_dua_kota ? '<div class="kelas-diajar"><strong>Kota:</strong> boleh lebih dari satu dalam sehari</div>' : ''}${
+        tanggalHalangan(g) ? `<div class="kelas-diajar"><strong>Berhalangan:</strong> ${esc(tanggalHalangan(g))}</div>` : ''}</td>
       ${IZIN.map(([kolom, label]) => `<td data-l="${label}"><label class="switch"><input type="checkbox" class="t-flag" data-inisial="${esc(g.inisial)}" data-field="${kolom}"
         aria-label="Izin ${label} untuk ${esc(g.inisial)}" ${g[kolom] ? 'checked' : ''} ${g.dikirim ? 'disabled' : ''} /><span class="slider"></span></label></td>`).join('')}
       <td data-l="Batas sesi">${esc(g.max_sesi_per_hari)}/hari, ${esc(g.max_sesi_per_minggu)}/minggu</td>
@@ -1169,7 +1324,7 @@ function ubahIzin(cb) {
 /** Buka formulir pengajar. Tanpa inisial berarti pengajar baru. `isian` = ketikan yang gagal disimpan. */
 function openTeacherModal(inisial, isian) {
   const lama = inisial ? semuaPengajar().find(g => g.inisial === inisial) : null;
-  const g = isian || lama || { inisial: '', nama_lengkap: '', daftar_mapel: [], kelas_diajar: [], max_sesi_per_hari: 3, max_sesi_per_minggu: 12, status_aktif: true };
+  const g = isian || lama || { inisial: '', nama_lengkap: '', daftar_mapel: [], kelas_diajar: [], hari_mengajar: [], sesi_mengajar: {}, max_sesi_per_hari: 3, max_sesi_per_minggu: 12, status_aktif: true };
   APP_STATE.pengajarDibuka = lama ? lama.inisial : '';
   qs('#teacherModalJudul').textContent = lama ? `Edit pengajar ${lama.inisial}` : 'Tambah pengajar';
   qs('#tInisial').value = g.inisial;
@@ -1177,6 +1332,7 @@ function openTeacherModal(inisial, isian) {
   qs('#tMaxHari').value = g.max_sesi_per_hari;
   qs('#tMaxMinggu').value = g.max_sesi_per_minggu;
   IZIN.forEach(([kolom, , id]) => { qs(id).checked = !!g[kolom]; });
+  qs('#tDuaKota').checked = !!g.boleh_dua_kota;
   qs('#tAktif').checked = g.status_aktif;
   qs('#tAktifBaris').hidden = !lama;
   qs('#teacherNote').textContent = '';
@@ -1184,23 +1340,32 @@ function openTeacherModal(inisial, isian) {
 
   gambarPilihanMapel(qs('#tMapel'), g.daftar_mapel);
   gambarPilihanKelas(kelasDiajar(g));
+  qs(hariMengajar(g).length ? '#tJamTertentu' : '#tJamSemua').checked = true;
+  gambarKisiJam('#tJam', '', 'pengajar', (h, sesi) => bisaMengajar(g, h, sesi));
+  aturJamMengajar();
   bukaDialog('#teacherModal');
 }
 
-/** Pilihan kelas untuk satu pengajar. Kelas nonaktif hanya tampil bila sudah tercatat untuk pengajar itu. */
+/** Pilihan kelas untuk satu pengajar, dikelompokkan menurut lokasi. Kelas nonaktif hanya tampil bila sudah tercatat untuk pengajar itu. */
 function gambarPilihanKelas(terpilih) {
   qs(terpilih.length ? '#tKelasTertentu' : '#tKelasSemua').checked = true;
-  qs('#tKelas').innerHTML = semuaKelas().filter(k => k.aktif || terpilih.includes(k.kode_kelas)).map(k =>
-    `<label class="pil-mapel"><input type="checkbox" value="${esc(k.kode_kelas)}" data-lokasi="${esc(k.lokasi)}" ${terpilih.includes(k.kode_kelas) ? 'checked' : ''} /><span>${esc(k.kode_kelas)}</span></label>`).join('');
+  const semua = semuaKelas().filter(k => k.aktif || terpilih.includes(k.kode_kelas));
+  qs('#tKelas').innerHTML = SEMUA_LOKASI.map(l => [l, kelasDi(semua, l)]).filter(([, isi]) => isi.length).map(([l, isi]) =>
+    `<div class="kelompok-mapel"><span class="muted">${esc(l)}</span><div>${isi.map(k => {
+      const izin = izinLokasi(k.lokasi);
+      return `<label class="pil-mapel"><input type="checkbox" value="${esc(k.kode_kelas)}" data-izin="${izin ? izin[2] : ''}" ${terpilih.includes(k.kode_kelas) ? 'checked' : ''} /><span>${esc(k.kode_kelas)}</span></label>`;
+    }).join('')}</div></div>`).join('');
   aturPilihanKelas();
 }
-/** Kelas di SMAS NI baru bisa dipilih bila izin SMAS NI menyala. */
+/** Kelas di SMAS NI, Sipirok, dan Panyabungan baru bisa dipilih bila izin lokasinya menyala. */
 function aturPilihanKelas() {
   qs('#tKelasBaris').hidden = !qs('#tKelasTertentu').checked;
-  const izinNi = qs('#tNi').checked;
-  const kelasNi = qsa('#tKelas input[data-lokasi="SMAS NI"]');
-  kelasNi.forEach(i => { i.disabled = !izinNi; });
-  qs('#tKelasNi').textContent = kelasNi.length && !izinNi ? `${kelasNi.map(i => i.value).join(' dan ')} perlu izin SMAS NI.` : '';
+  const kurang = new Set();
+  qsa('#tKelas input').forEach(i => {
+    i.disabled = !!i.dataset.izin && !qs(i.dataset.izin).checked;
+    if (i.disabled) kurang.add(IZIN.find(x => x[2] === i.dataset.izin)[1]);
+  });
+  qs('#tKelasNi').textContent = kurang.size ? `Kelas bergaris putus-putus perlu izin ${sebutDaftar(Array.from(kurang))}.` : '';
   const bisa = qsa('#tKelas input:not(:disabled)');
   qs('#btnSemuaKelas').textContent = bisa.every(i => i.checked) ? 'Kosongkan' : 'Centang semua';
   qs('#tKelasJumlah').textContent = qs('#tKelasTertentu').checked ? `${bisa.filter(i => i.checked).length} dipilih` : '';
@@ -1210,6 +1375,15 @@ function centangSemuaKelas() {
   const semua = bisa.every(i => i.checked);
   bisa.forEach(i => { i.checked = !semua; });
   aturPilihanKelas();
+}
+
+/** Tampilkan tabel jam mengajar bila perlu, dan sebutkan hasilnya dengan kata-kata. */
+function aturJamMengajar() {
+  const tertentu = qs('#tJamTertentu').checked;
+  qs('#tJamBaris').hidden = !tertentu;
+  const pilihan = bacaKisiJam('#tJam', '');
+  qs('#tJamRingkas').textContent = !pilihan.hari.length ? 'Belum ada jam yang dipilih.'
+    : 'Bisa mengajar ' + sebutJamMengajar({ hari_mengajar: pilihan.hari, sesi_mengajar: pilihan.sebagian }).join('; ') + '.';
 }
 
 /** Pilihan materi yang dikelompokkan menurut rumpun. Kode yang tercatat di sheet tetapi tidak ada di MST_MAPEL tetap ditampilkan. */
@@ -1235,15 +1409,21 @@ function saveTeacher() {
     nama_lengkap: qs('#tNama').value.trim(),
     daftar_mapel: qsa('#tMapel input:checked').map(i => i.value),
     kelas_diajar: qs('#tKelasTertentu').checked ? qsa('#tKelas input:checked:not(:disabled)').map(i => i.value) : [],
+    hari_mengajar: [],
+    sesi_mengajar: {},
     max_sesi_per_hari: Number(qs('#tMaxHari').value) || 3,
     max_sesi_per_minggu: Math.min(18, Math.max(1, Math.round(Number(qs('#tMaxMinggu').value)) || 12)),
     status_aktif: !lama || qs('#tAktif').checked
   };
   IZIN.forEach(([kolom, , id]) => { isi[kolom] = qs(id).checked; });
+  isi.boleh_dua_kota = qs('#tDuaKota').checked;
+  const jam = bacaKisiJam('#tJam', '');
+  if (qs('#tJamTertentu').checked && !jam.semuanya) Object.assign(isi, { hari_mengajar: jam.hari, sesi_mengajar: jam.sebagian });
   const kembar = semuaPengajar().find(g => g.inisial !== lama && g.inisial.toUpperCase() === isi.inisial);
   const masalah = !isi.inisial ? 'Inisial wajib diisi.' : !isi.nama_lengkap && !lama ? 'Nama lengkap wajib diisi.'
     : kembar ? `Inisial ${isi.inisial} sudah dipakai${kembar.nama_lengkap ? ' oleh ' + kembar.nama_lengkap : ''}. Gunakan inisial lain.`
-    : qs('#tKelasTertentu').checked && !isi.kelas_diajar.length ? 'Pilih minimal satu kelas, atau pilih Semua kelas.' : '';
+    : qs('#tKelasTertentu').checked && !isi.kelas_diajar.length ? 'Pilih minimal satu kelas, atau pilih Semua kelas.'
+    : qs('#tJamTertentu').checked && !jam.jumlah ? 'Pilih minimal satu jam mengajar, atau pilih Semua hari dan jam.' : '';
   qs('#teacherNote').textContent = masalah;
   if (masalah) return;
 
@@ -1263,9 +1443,7 @@ function saveTeacher() {
   ubah(lama ? 'apiUpdateTeacher' : 'apiAddTeacher', [kiriman, periode], {
     tempat: 'pengajar',
     berhasil: res => {
-      DATA.master.pengajar = res.pengajar;
-      DATA.master.pengajarNonaktif = res.pengajarNonaktif;
-      if (res.riwayatPengganti) DATA.riwayatPengganti = res.riwayatPengganti;
+      terimaMaster(res);
       if (lama && isi.inisial !== lama) DATA.pekan = {}; // pekan lain masih memuat inisial lama
       terimaPekan(periode, res);
       if (!DATA.pekan[APP_STATE.periodeAktif]) muatPekan(APP_STATE.periodeAktif);
@@ -1273,6 +1451,146 @@ function saveTeacher() {
     },
     batal: () => Object.assign(DATA.master, semula),
     aksiGagal: { label: 'Buka formulirnya lagi', lakukan: () => openTeacherModal(lama, isi) }
+  });
+}
+
+// Pengajar yang berhalangan pada tanggal tertentu
+const kunciHalangan = k => [k.inisial, k.tanggal || k.hari, k.sesi_ke].join('|'); // sama dengan kunciHalangan_ di server
+const daftarHalangan = () => (DATA.master.ketersediaan || []).filter(k => k.status === 'TIDAK_BISA');
+const sedangBerhalangan = (inisial, tanggal, sesi) => daftarHalangan().some(k => k.inisial === inisial &&
+  (k.tanggal ? k.tanggal === tanggal : k.hari === getDayName(tanggal)) && (!k.sesi_ke || k.sesi_ke === sesi));
+
+/** Tanggal berurutan dengan pengajar, sesi, dan alasan yang sama menjadi satu kelompok. `sesi` kosong berarti semua sesi. */
+function kelompokHalangan() {
+  const perHari = {};
+  daftarHalangan().filter(k => k.inisial && (k.tanggal || k.hari)).forEach(k => {
+    const satu = [k.inisial, k.tanggal || k.hari, k.catatan].join('|');
+    const r = perHari[satu] = perHari[satu] || { inisial: k.inisial, tanggal: k.tanggal ? [k.tanggal] : [], hari: k.tanggal ? '' : k.hari, sesi: [], catatan: k.catatan, kunci: [] };
+    r.kunci.push(kunciHalangan(k));
+    r.sesi.push(k.sesi_ke);
+  });
+  const hasil = [];
+  Object.values(perHari).map(r => Object.assign(r, { sesi: r.sesi.includes(0) ? [] : Array.from(new Set(r.sesi)).sort() }))
+    .map(r => [[r.inisial, r.catatan, r.sesi.join(), r.tanggal[0] || ''].join('|'), r]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(([, r]) => {
+      const lalu = hasil[hasil.length - 1], akhir = lalu && lalu.tanggal[lalu.tanggal.length - 1];
+      const sambung = akhir && r.tanggal.length && lalu.inisial === r.inisial && lalu.catatan === r.catatan && lalu.sesi.join() === r.sesi.join()
+        && r.tanggal[0] === addDaysIso(akhir, urutanHari(akhir) === 5 ? 2 : 1);
+      if (sambung) { lalu.tanggal.push(r.tanggal[0]); lalu.kunci.push(...r.kunci); } else hasil.push(r);
+    });
+  const urut = r => (r.tanggal[0] || '9999') + '|' + r.inisial;
+  return hasil.sort((a, b) => (urut(a) < urut(b) ? -1 : 1));
+}
+const halanganLewat = r => r.tanggal.length > 0 && r.tanggal[r.tanggal.length - 1] < hariIniIso();
+const sebutTanggalHalangan = r => (r.tanggal.length ? sebutTanggalLibur(r) : 'Setiap ' + r.hari);
+const sebutSesiHalangan = r => (r.sesi.length ? 'sesi ' + sebutDaftar(r.sesi.map(String)) : 'semua sesi');
+
+let halanganDikirim = 0; // perubahan yang belum dijawab server
+function renderHalangan() {
+  const semua = kelompokHalangan(), lewat = semua.filter(halanganLewat), nanti = semua.filter(r => !lewat.includes(r));
+  const mati = halanganDikirim ? 'disabled' : '';
+  const nama = inisial => { const g = semuaPengajar().find(x => x.inisial === inisial); return g && g.nama_lengkap ? ` <span class="muted">${esc(g.nama_lengkap)}</span>` : ''; };
+  const baris = r => `<tr>
+      <td><strong>${esc(r.inisial)}</strong>${nama(r.inisial)}</td>
+      <td><strong>${esc(sebutTanggalHalangan(r))}</strong>${r.tanggal.length > 1 ? ` <span class="muted">${r.tanggal.length} hari KBM</span>` : ''}</td>
+      <td><span class="chip ${r.sesi.length ? 'chip-teal' : ''}">${esc(sebutSesiHalangan(r).replace(/^s/, 'S'))}</span></td>
+      <td>${esc(r.catatan)}</td>
+      <td class="kolom-aksi">${r.tanggal.length ? `<button class="btn btn-outline btn-sm btn-edit-halangan" data-kunci="${esc(r.kunci[0])}" ${mati}>${ikon('pencil')}<span>Edit</span></button>` : ''}
+        <button class="btn btn-outline-danger btn-sm btn-hapus-halangan" data-kunci="${esc(r.kunci[0])}" ${mati}>Hapus</button></td>
+    </tr>`;
+  qs('#halanganTable thead').hidden = !nanti.length;
+  qs('#halanganTable tbody').innerHTML = nanti.map(baris).join('') || '<tr><td colspan="5" class="muted">Belum ada pengajar yang dicatat berhalangan mulai hari ini.</td></tr>';
+  qs('#halanganLewat').hidden = !lewat.length;
+  qs('#halanganLewat summary').textContent = `Sudah lewat (${lewat.length})`;
+  qs('#halanganLewatTable tbody').innerHTML = lewat.reverse().map(baris).join('');
+}
+const cariHalangan = kunci => kelompokHalangan().find(r => r.kunci.includes(kunci));
+
+/** Buka formulir berhalangan. `r` = kelompok yang diubah, kosong untuk yang baru. `isian` = ketikan yang gagal disimpan. */
+function openHalanganModal(r, isian) {
+  APP_STATE.halanganDibuka = r ? r.kunci : null;
+  const isi = isian || (r ? { inisial: r.inisial, mulai: r.tanggal[0], selesai: r.tanggal.length > 1 ? r.tanggal[r.tanggal.length - 1] : '', sesi: r.sesi, catatan: r.catatan }
+    : { inisial: '', mulai: '', selesai: '', sesi: [], catatan: '' });
+  qs('#halanganModalJudul').textContent = r ? 'Edit pengajar berhalangan' : 'Tambah pengajar berhalangan';
+  const pilihan = semuaPengajar().filter(g => g.status_aktif || g.inisial === isi.inisial);
+  qs('#hGuru').innerHTML = '<option value="">Pilih pengajar</option>' + pilihan.map(g => `<option value="${esc(g.inisial)}">${esc(namaPengajar(g))}</option>`).join('');
+  qs('#hGuru').value = isi.inisial;
+  qs('#hMulai').value = isi.mulai;
+  qs('#hSelesai').value = isi.selesai;
+  qsa('#hSesi input').forEach(i => { i.checked = !isi.sesi.length || isi.sesi.includes(Number(i.value)); });
+  qs('#hCatatan').value = isi.catatan;
+  qs('#halanganNote').textContent = '';
+  aturTanggalHalangan();
+  bukaDialog('#halanganModal');
+}
+const aturTanggalHalangan = () => ringkasTanggal('#hMulai', '#hSelesai', '#hRingkas');
+
+function saveHalangan() {
+  const lama = APP_STATE.halanganDibuka;
+  const sesi = qsa('#hSesi input:checked').map(i => Number(i.value));
+  const isi = {
+    lama: lama || [], inisial: qs('#hGuru').value, mulai: qs('#hMulai').value, selesai: qs('#hSelesai').value || qs('#hMulai').value,
+    sesi: sesi.length === 3 ? [] : sesi, catatan: qs('#hCatatan').value.trim().replace(/\s+/g, ' ')
+  };
+  const tanggal = isi.mulai && isi.selesai >= isi.mulai ? tanggalKbm(isi.mulai, isi.selesai) : [];
+  const lain = daftarHalangan().filter(k => !isi.lama.includes(kunciHalangan(k)));
+  const buang = new Set(isi.lama), baru = [];
+  tanggal.forEach(t => {
+    const sudah = lain.filter(k => k.inisial === isi.inisial && k.tanggal === t);
+    if (sudah.some(k => !k.sesi_ke)) return;
+    if (!isi.sesi.length) sudah.forEach(k => buang.add(kunciHalangan(k)));
+    (isi.sesi.length ? isi.sesi : [0]).filter(s => !sudah.some(k => k.sesi_ke === s))
+      .forEach(s => baru.push({ inisial: isi.inisial, tanggal: t, hari: '', sesi_ke: s, status: 'TIDAK_BISA', catatan: isi.catatan }));
+  });
+  const masalah = !isi.inisial ? 'Pilih pengajarnya.'
+    : !isi.mulai ? 'Pilih tanggal berhalangannya.'
+    : isi.selesai < isi.mulai ? 'Tanggal selesai harus sama atau sesudah tanggal mulai.'
+    : !tanggal.length ? 'Hari Minggu memang tidak ada KBM, jadi tidak perlu ditulis.'
+    : !sesi.length ? 'Pilih minimal satu sesi.'
+    : !baru.length ? `${isi.inisial} sudah tercatat berhalangan pada tanggal itu. Ubah yang sudah ada.` : '';
+  qs('#halanganNote').textContent = masalah;
+  if (masalah) return;
+  tutupDialog();
+  kirimHalangan('apiSaveHalangan', isi, buang, baru, res => kabariTerhalang(isi, res.terdampak || []),
+    { label: 'Buka formulirnya lagi', lakukan: () => openHalanganModal(lama && { kunci: lama }, isi) });
+}
+
+/** Sesi yang terlanjur dijadwalkan pada tanggal itu disebutkan, beserta jalan pintas ke pencarian pengganti. */
+function kabariTerhalang(isi, terdampak) {
+  if (!terdampak.length) return;
+  const satu = terdampak[0];
+  const tanggal = Array.from(new Set(terdampak.map(s => s.tanggal)));
+  const daftar = tanggal.slice(0, 3).map(t => `${getDayName(t)}, ${fmtDateId(t)} (${terdampak.filter(s => s.tanggal === t).map(s => s.kode_kelas).join(', ')})`)
+    .concat(tanggal.length > 3 ? [`${tanggal.length - 3} hari lain`] : []);
+  pesan('pengajar', 'info', `Tersimpan. ${isi.inisial} sudah terlanjur dijadwalkan pada ${sebutDaftar(daftar)}. Cari penggantinya, atau jalankan Generate Otomatis di pekan itu.`,
+    { label: 'Cari pengganti', lakukan: async () => {
+      switchMenu('pengganti');
+      await muatPekan(satu.periode_minggu);
+      qs('#invalTanggal').value = satu.tanggal;
+      qs('#invalGuru').value = isi.inisial;
+      qs('#invalAlasan').value = isi.catatan;
+      searchSubstitutes();
+    } });
+}
+
+function hapusHalangan(r) {
+  const isi = { lama: [], inisial: r.inisial, mulai: r.tanggal[0], selesai: r.tanggal[r.tanggal.length - 1], sesi: r.sesi, catatan: r.catatan };
+  const semula = daftarHalangan().filter(k => r.kunci.includes(kunciHalangan(k)));
+  kirimHalangan('apiDeleteHalangan', r.kunci, new Set(r.kunci), [], () =>
+    pesan('pengajar', 'baik', `${r.inisial}, ${sebutTanggalHalangan(r)}, dihapus.`, !r.tanggal.length ? undefined
+      : { label: 'Kembalikan', lakukan: () => kirimHalangan('apiSaveHalangan', isi, new Set(), semula, () => {}) }));
+}
+
+function kirimHalangan(fnName, isi, buang, baru, sesudah, aksiGagal) {
+  const periode = APP_STATE.periodeAktif;
+  const cadangan = DATA.master.ketersediaan || [];
+  DATA.master.ketersediaan = cadangan.filter(k => k.status !== 'TIDAK_BISA' || !buang.has(kunciHalangan(k))).concat(baru);
+  halanganDikirim++;
+  gambarUlang();
+  ubah(fnName, [isi, periode], {
+    tempat: 'pengajar',
+    berhasil: res => { halanganDikirim--; terimaMaster(res); terimaPekan(periode, res); sesudah(res); },
+    batal: () => { halanganDikirim--; DATA.master.ketersediaan = cadangan; },
+    aksiGagal: aksiGagal
   });
 }
 
@@ -1285,7 +1603,7 @@ function sebutJadwalKelas(k) {
   if (!Object.keys(k.sesi_kbm || {}).length) return [sebutHari(hari)];
   const grup = {};
   hari.forEach(h => {
-    const jam = sesiKelas(k, h).map(s => jamSesi(h, s, 'siswa').split('–')[0]).join(' dan ');
+    const jam = sesiKelas(k, h).map(s => jamSesi(h, s, 'siswa', k.lokasi).split('–')[0]).join(' dan ');
     (grup[jam] = grup[jam] || []).push(h);
   });
   return Object.keys(grup).filter(Boolean).map(jam => `${sebutHari(grup[jam])} ${jam}`);
@@ -1294,27 +1612,58 @@ function sebutJadwalKelas(k) {
 function renderKurikulum() {
   const pemakai = {};
   DATA.master.kelas.forEach(k => { pemakai[k.ruangan] = (pemakai[k.ruangan] || 0) + 1; });
-  qs('#kelasTable tbody').innerHTML = semuaKelas().map(k => `<tr class="${k.aktif ? '' : 'nonaktif'}${k.dikirim ? ' dikirim' : ''}">
+  const semua = semuaKelas(), tampil = lokasiTampil();
+  gambarPilihanLokasi('#lokasiKelas', lokasi => {
+    const belum = DATA.master.kelas.filter(k => k.belum_diatur && lokasi.includes(kelompokLokasi(k.lokasi))).length;
+    return lokasi.length === 1 && belum ? { teks: belum + ' belum diatur', gaya: 'kuning' } : null;
+  });
+
+  const baris = k => `<tr class="${k.aktif ? '' : 'nonaktif'}${k.dikirim ? ' dikirim' : ''}">
       <td><strong>${esc(k.kode_kelas)}</strong>${k.aktif ? '' : ' <span class="chip">Nonaktif</span>'}</td>
       <td class="muted">${esc(k.program)}</td>
-      <td>${esc(k.ruangan)}${k.lokasi && k.lokasi !== k.ruangan ? ` <span class="muted">${esc(k.lokasi)}</span>` : ''}${
-        k.aktif && pemakai[k.ruangan] > 1 ? ' <span class="chip chip-amber">Bersama</span>' : ''}</td>
-      <td><strong>${esc(k.sesi_per_minggu)} sesi</strong><br>${sebutJadwalKelas(k).map(esc).join('<br>')}</td>
+      <td>${esc(k.ruangan)}${k.lokasi && k.lokasi !== k.ruangan && !LOKASI_LUAR[k.lokasi] ? ` <span class="muted">${esc(k.lokasi)}</span>` : ''}${
+        k.aktif && pemakai[k.ruangan] > (DATA.master.ruangan.find(r => r.kode_ruangan === k.ruangan) || { kapasitas: 1 }).kapasitas ? ' <span class="chip chip-amber">Bersama</span>' : ''}</td>
+      <td>${k.belum_diatur ? '<span class="chip chip-amber">belum diatur</span>' : `<strong>${esc(k.sesi_per_minggu)} sesi</strong><br>${sebutJadwalKelas(k).map(esc).join('<br>')}`}</td>
       <td>${esc(materiKelas(k.kode_kelas).map(namaMapel).join(', ')) || '<span class="chip chip-amber">belum dipilih</span>'}</td>
-      <td class="kolom-aksi"><button class="btn btn-outline btn-sm btn-edit-kelas" data-kelas="${esc(k.kode_kelas)}" ${k.dikirim ? 'disabled' : ''}>${ikon('pencil')}<span>${k.dikirim ? 'Menyimpan…' : 'Edit'}</span></button></td>
-    </tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada kelas.</td></tr>';
-  qs('#waktuTable tbody').innerHTML = HARI.map(hari => `<tr>
-      <td><strong>${hari}</strong></td>${[1, 2, 3].map(sesi => {
-        const siswa = jamSesi(hari, sesi, 'siswa'), pengajar = jamSesi(hari, sesi, 'pengajar');
-        return `<td>${esc(siswa) || '<span class="muted">tidak ada</span>'}${pengajar !== siswa ? `<br><span class="muted">pengajar ${esc(pengajar)}</span>` : ''}</td>`;
-      }).join('')}
-    </tr>`).join('');
+      <td class="kolom-aksi"><button class="btn ${k.belum_diatur ? 'btn-primary' : 'btn-outline'} btn-sm btn-edit-kelas" data-kelas="${esc(k.kode_kelas)}" ${k.dikirim ? 'disabled' : ''}>${ikon('pencil')}<span>${k.dikirim ? 'Menyimpan…' : k.belum_diatur ? 'Atur' : 'Edit'}</span></button></td>
+    </tr>`;
+  qs('#kelasTable tbody').innerHTML = tampil.map(lokasi => {
+    const isi = kelasDi(semua, lokasi);
+    if (!isi.length) return tampil.length > 1 ? '' : `<tr><td colspan="6" class="muted">Belum ada kelas di ${esc(lokasi)}.</td></tr>`;
+    return `<tr class="baris-lokasi"><th colspan="6" scope="rowgroup">${esc(lokasi)} <span>${isi.length} kelas</span></th></tr>` + isi.map(baris).join('');
+  }).join('') || '<tr><td colspan="6" class="muted">Belum ada kelas.</td></tr>';
+
+  qs('#jamSesi').innerHTML = tampil.map(lokasi => {
+    const ikut = lokasi !== INDUK && ikutJamInduk(lokasi);
+    return `<section class="blok-jam">
+      <div class="blok-jam-kepala"><h3>${esc(lokasi)}</h3>${ikut ? '<span class="muted">sama dengan Padangsidimpuan</span>' : ''}
+        <button class="btn btn-outline btn-sm btn-edit-jam" data-lokasi="${esc(lokasi)}">${ikon('pencil')}<span>Ubah jam</span></button></div>
+      ${ikut ? '' : `<div class="table-wrap"><table class="data-table tabel-jam"${lokasi === INDUK ? ' id="waktuTable"' : ''}>
+        <thead><tr><th>Hari</th><th>Sesi 1</th><th>Sesi 2</th><th>Sesi 3</th></tr></thead>
+        <tbody>${HARI.map(hari => `<tr><td><strong>${hari}</strong></td>${[1, 2, 3].map(sesi => {
+          const siswa = jamSesi(hari, sesi, 'siswa', lokasi), pengajar = jamSesi(hari, sesi, 'pengajar', lokasi);
+          return `<td>${esc(siswa) || '<span class="muted">tidak ada</span>'}${pengajar !== siswa ? `<br><span class="muted">pengajar ${esc(pengajar)}</span>` : ''}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table></div>`}
+    </section>`;
+  }).join('');
+
+  const ruang = DATA.master.ruangan.filter(r => tampil.includes(kelompokLokasi(r.lokasi)));
+  qs('#ruangTable tbody').innerHTML = ruang.map(r => {
+    const isi = semua.filter(k => k.aktif && k.ruangan === r.kode_ruangan).map(k => k.kode_kelas);
+    return `<tr class="${r.dikirim ? 'dikirim' : ''}">
+      <td><strong>${esc(r.kode_ruangan)}</strong></td>
+      <td>${esc(r.lokasi)}</td>
+      <td>${esc(r.kapasitas)} kelas bersamaan</td>
+      <td class="muted">${esc(isi.join(', ')) || 'belum dipakai'}</td>
+      <td class="kolom-aksi"><button class="btn btn-outline btn-sm btn-edit-ruang" data-ruang="${esc(r.kode_ruangan)}" ${r.dikirim ? 'disabled' : ''}>${ikon('pencil')}<span>${r.dikirim ? 'Menyimpan…' : 'Edit'}</span></button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">Belum ada ruangan di lokasi ini.</td></tr>';
 }
 
 /** Buka formulir kelas. Tanpa kode berarti kelas baru. `isian` = ketikan yang gagal disimpan. */
 function openKelasModal(kode, isian) {
   const lama = kode ? kelasObj(kode) : null;
-  const k = isian || lama || { kode_kelas: '', program: '', ruangan: '', sesi_per_minggu: 4, hari_kbm: HARI.slice(0, 4), aktif: true };
+  const k = isian || lama || { kode_kelas: '', program: '', ruangan: '', sesi_per_minggu: 4, hari_kbm: HARI.slice(0, 4), lokasi: '', aktif: true };
   const campuran = !!lama && KELAS_CAMPURAN.includes(lama.kode_kelas);
   APP_STATE.kelasDibuka = lama ? lama.kode_kelas : '';
   APP_STATE.mapelBaru = isian ? isian.mapel_baru : [];
@@ -1323,10 +1672,18 @@ function openKelasModal(kode, isian) {
   qs('#kKode').disabled = campuran;
   qs('#kAturan').textContent = campuran ? `Kelas ${lama.kode_kelas} memakai aturan khusus: satu sesi per hari, dengan 3 materi Wajib, 1 Saintek, dan 1 Soshum tiap pekan.` : '';
   qs('#kProgram').value = k.program;
-  qs('#kRuangan').innerHTML = '<option value="">Pilih ruangan</option>' + DATA.master.ruangan.map(r =>
-    `<option value="${esc(r.kode_ruangan)}">${esc(r.kode_ruangan)}${r.lokasi && r.lokasi !== r.kode_ruangan ? ` (${esc(r.lokasi)})` : ''}</option>`).join('');
+  qs('#kRuangan').innerHTML = '<option value="">Pilih ruangan</option>' + SEMUA_LOKASI.map(l => {
+    const isi = DATA.master.ruangan.filter(r => kelompokLokasi(r.lokasi) === l);
+    return isi.length ? `<optgroup label="${esc(l)}">${isi.map(r => `<option value="${esc(r.kode_ruangan)}">${esc(r.kode_ruangan)}${
+      l === INDUK && r.lokasi && r.lokasi !== r.kode_ruangan ? ` (${esc(r.lokasi)})` : ''}</option>`).join('')}</optgroup>` : '';
+  }).join('');
   qs('#kRuangan').value = k.ruangan;
-  qs('#kSesi').value = k.sesi_per_minggu;
+  qs('#kSesi').value = k.sesi_per_minggu || '';
+  const contoh = semuaKelas().filter(x => x !== lama && !x.belum_diatur && !KELAS_CAMPURAN.includes(x.kode_kelas));
+  qs('#kSalinBaris').hidden = !contoh.length || campuran;
+  qs('#kSalin').innerHTML = '<option value="">Tidak menyalin</option>' + SEMUA_LOKASI.map(l => [l, kelasDi(contoh, l)]).filter(([, isi]) => isi.length)
+    .sort((a, b) => (b[0] === kelompokLokasi(k.lokasi)) - (a[0] === kelompokLokasi(k.lokasi)))
+    .map(([l, isi]) => `<optgroup label="${esc(l)}">${isi.map(x => `<option>${esc(x.kode_kelas)}</option>`).join('')}</optgroup>`).join('');
   gambarJamKelas(k);
   gambarPilihanMapel(qs('#kMapel'), isian ? isian.mapel : lama ? materiKelas(lama.kode_kelas) : [], APP_STATE.mapelBaru);
   bukaMapelBaru(false);
@@ -1339,37 +1696,64 @@ function openKelasModal(kode, isian) {
   bukaDialog('#kelasModal');
 }
 
-/** Tabel hari dan sesi untuk memilih jam masuk satu kelas. */
-function gambarJamKelas(k) {
-  qs('#kJam').innerHTML = `<span></span>${[1, 2, 3].map(s => `<button type="button" class="jam-judul" data-sesi="${s}">Sesi ${s}</button>`).join('')}` + HARI.map(h =>
+/** Tabel hari dan sesi yang bisa diketuk. Dipakai untuk jam masuk kelas dan jam mengajar pengajar. */
+function gambarKisiJam(wadah, lokasi, mode, nyala) {
+  qs(wadah).innerHTML = `<span></span>${[1, 2, 3].map(s => `<button type="button" class="jam-judul" data-sesi="${s}">Sesi ${s}</button>`).join('')}` + HARI.map(h =>
     `<button type="button" class="jam-judul" data-hari="${h}">${h}</button>` + [1, 2, 3].map(s => {
-      const jam = jamSesi(h, s, 'siswa');
-      return jam ? `<label class="pil-mapel"><input type="checkbox" data-hari="${h}" data-sesi="${s}" aria-label="${h} sesi ${s}, ${esc(jam)}" ${sesiKelas(k, h).includes(s) ? 'checked' : ''} /><span>${esc(jam)}</span></label>`
+      const jam = jamSesi(h, s, mode, lokasi);
+      return jam ? `<label class="pil-mapel"><input type="checkbox" data-hari="${h}" data-sesi="${s}" aria-label="${h} sesi ${s}, ${esc(jam)}" ${nyala(h, s) ? 'checked' : ''} /><span>${esc(jam)}</span></label>`
         : '<span class="muted jam-tidak-ada">–</span>';
     }).join('')).join('');
 }
-/** Nama hari menyalakan atau mematikan sebaris. Nomor sesi melakukannya untuk semua hari masuk. */
-function ketukJudulJam(tombol) {
+/** Nama hari menyalakan atau mematikan sebaris. Nomor sesi melakukannya untuk semua hari, atau hanya hari yang sudah dipilih. */
+function ketukJudulJam(wadah, tombol, hanyaHariTerpilih) {
   const { hari, sesi } = tombol.dataset;
-  const semua = qsa('#kJam input');
-  const hariNyala = semua.filter(i => i.checked).map(i => i.dataset.hari);
+  const semua = qsa(wadah + ' input');
+  const hariNyala = hanyaHariTerpilih ? semua.filter(i => i.checked).map(i => i.dataset.hari) : [];
   const kena = semua.filter(i => (hari ? i.dataset.hari === hari : i.dataset.sesi === sesi && (!hariNyala.length || hariNyala.includes(i.dataset.hari))));
   const nyalakan = !kena.every(i => i.checked);
   kena.forEach(i => { i.checked = nyalakan; });
+}
+/** Isi tabel: harinya, sesi pada hari yang tidak dipilih penuh, dan jumlah jamnya. */
+function bacaKisiJam(wadah, lokasi) {
+  const sesi = {};
+  qsa(wadah + ' input:checked').forEach(i => { (sesi[i.dataset.hari] = sesi[i.dataset.hari] || []).push(Number(i.dataset.sesi)); });
+  const hari = HARI.filter(h => sesi[h]);
+  return {
+    hari: hari,
+    sesi: sesi,
+    sebagian: Object.fromEntries(hari.filter(h => sesi[h].length < [1, 2, 3].filter(s => jamSesi(h, s, '', lokasi)).length).map(h => [h, sesi[h]])),
+    jumlah: hari.reduce((n, h) => n + sesi[h].length, 0),
+    semuanya: qsa(wadah + ' input').every(i => i.checked)
+  };
+}
+
+const lokasiRuang = kode => (DATA.master.ruangan.find(r => r.kode_ruangan === kode) || { lokasi: '' }).lokasi;
+/** Jam di formulir kelas mengikuti lokasi ruangan yang dipilih. */
+function gambarJamKelas(k) {
+  const lokasi = lokasiRuang(qs('#kRuangan').value) || k.lokasi;
+  gambarKisiJam('#kJam', lokasi, 'siswa', (h, s) => sesiKelas(Object.assign({}, k, { lokasi: lokasi }), h).includes(s));
+}
+function gantiRuangKelas() {
+  const { hari, sesi } = bacaKisiJam('#kJam', '');
+  gambarKisiJam('#kJam', lokasiRuang(qs('#kRuangan').value), 'siswa', (h, s) => hari.includes(h) && sesi[h].includes(s));
+  hitungJamKelas();
+}
+/** Isi jumlah sesi, jam masuk, dan materi dari kelas lain. Semuanya masih bisa diubah sebelum disimpan. */
+function salinKelas() {
+  const asal = kelasObj(qs('#kSalin').value);
+  if (!asal) return;
+  qs('#kSesi').value = asal.sesi_per_minggu;
+  gambarJamKelas(Object.assign({}, asal, { lokasi: '' }));
+  gambarPilihanMapel(qs('#kMapel'), materiKelas(asal.kode_kelas), APP_STATE.mapelBaru);
+  hitungMateriKelas();
   hitungJamKelas();
 }
 /** Jam yang dicentang, dan berapa sesi yang muat di dalamnya. Kelas campuran paling banyak satu sesi per hari. */
 function bacaJamKelas() {
-  const sesi = {};
-  qsa('#kJam input:checked').forEach(i => { (sesi[i.dataset.hari] = sesi[i.dataset.hari] || []).push(Number(i.dataset.sesi)); });
-  const hari = HARI.filter(h => sesi[h]);
+  const jam = bacaKisiJam('#kJam', lokasiRuang(qs('#kRuangan').value));
   const campuran = KELAS_CAMPURAN.includes(qs('#kKode').value.trim());
-  return {
-    hari: hari,
-    sebagian: Object.fromEntries(hari.filter(h => sesi[h].length < [1, 2, 3].filter(s => jamSesi(h, s)).length).map(h => [h, sesi[h]])),
-    muat: hari.reduce((n, h) => n + (campuran ? 1 : sesi[h].length), 0),
-    jumlah: hari.reduce((n, h) => n + sesi[h].length, 0)
-  };
+  return Object.assign(jam, { muat: jam.hari.reduce((n, h) => n + (campuran ? 1 : jam.sesi[h].length), 0) });
 }
 function hitungJamKelas() {
   const jam = bacaJamKelas(), perlu = Math.round(Number(qs('#kSesi').value)) || 0;
@@ -1450,11 +1834,12 @@ function saveKelas() {
   ['kelas', 'kelasNonaktif', 'kurikulum', 'mapel'].forEach(k => { cadangan[k] = DATA.master[k]; });
   const materiLama = lama ? materiKelas(lama) : [];
   const ruang = DATA.master.ruangan.find(r => r.kode_ruangan === isi.ruangan);
-  const sementara = Object.assign({}, semula, isi, { lokasi: ruang.lokasi, dikirim: true });
+  const sementara = Object.assign({}, semula, isi, { lokasi: ruang.lokasi, belum_diatur: false, dikirim: true });
   const susun = semuaKelas();
   susun[lama ? susun.indexOf(semula) : susun.length] = sementara;
-  DATA.master.kelas = susun.filter(k => k.aktif);
-  DATA.master.kelasNonaktif = susun.filter(k => !k.aktif);
+  const urut = urutkanKelas(susun);
+  DATA.master.kelas = urut.filter(k => k.aktif);
+  DATA.master.kelasNonaktif = urut.filter(k => !k.aktif);
   DATA.master.mapel = DATA.master.mapel.concat(isi.mapel_baru);
   DATA.master.kurikulum = DATA.master.kurikulum.filter(x => x.kode_kelas !== lama)
     .concat(mapel.map(m => ({ kode_kelas: isi.kode_kelas, kode_mapel: m })));
@@ -1465,8 +1850,7 @@ function saveKelas() {
   ubah('apiSaveKelas', [isi, periode], {
     tempat: 'kurikulum',
     berhasil: res => {
-      ['kelas', 'kelasNonaktif', 'kurikulum', 'mapel'].forEach(k => { DATA.master[k] = res[k]; });
-      if (res.riwayatPengganti) DATA.riwayatPengganti = res.riwayatPengganti;
+      terimaMaster(res);
       if (lama && isi.kode_kelas !== lama) DATA.pekan = {}; // pekan lain masih memuat kode lama
       terimaPekan(periode, res);
       if (!DATA.pekan[APP_STATE.periodeAktif]) muatPekan(APP_STATE.periodeAktif);
@@ -1474,13 +1858,15 @@ function saveKelas() {
       const kini = kelasObj(isi.kode_kelas);
       const jamLama = kini && kini.aktif && DATA.pekan[periode] ? DATA.pekan[periode].jadwal.filter(j =>
         j.kode_kelas === isi.kode_kelas && j.sumber === 'AUTO' && !sesiKelas(kini, getDayName(j.tanggal)).includes(j.sesi_ke)).length : 0;
-      const tanpaPengajar = mapel.filter(m => !materiLama.includes(m) && !DATA.master.pengajar.some(g => g.daftar_mapel.includes(m) && bolehMasukKelas(g, isi.kode_kelas)));
+      const izin = izinLokasi(ruang.lokasi);
+      const bisaMasuk = g => bolehMasukKelas(g, isi.kode_kelas) && (!izin || g[izin[0]]);
+      const tanpaPengajar = mapel.filter(m => (!materiLama.includes(m) || !semula || semula.lokasi !== ruang.lokasi) && !DATA.master.pengajar.some(g => g.daftar_mapel.includes(m) && bisaMasuk(g)));
       if (jamLama) {
         pesan('kurikulum', 'info', `Tersimpan. ${jamLama} sesi ${isi.kode_kelas} pada pekan ${fmtPekan(periode)} masih memakai jam lama. Jalankan Generate Otomatis untuk menyusunnya ulang.`,
           { label: 'Buka matriks', lakukan: () => switchMenu('matriks') });
       }
       if (tanpaPengajar.length) {
-        pesan('kurikulum', 'info', `Kelas ${isi.kode_kelas} tersimpan. Belum ada pengajar untuk ${tanpaPengajar.map(namaMapel).join(', ')}, jadi belum bisa dijadwalkan. Pilih materi dan kelasnya di data pengajar.`,
+        pesan('kurikulum', 'info', `Kelas ${isi.kode_kelas} tersimpan. Belum ada pengajar${izin ? ' berizin ' + izin[1] : ''} untuk ${tanpaPengajar.map(namaMapel).join(', ')}, jadi belum bisa dijadwalkan. ${izin ? 'Nyalakan izin' : 'Pilih materi'} dan kelasnya di data pengajar.`,
           { label: 'Buka Pengajar', lakukan: () => switchMenu('pengajar') });
       } else if (res.catatan && !jamLama) {
         pesan('kurikulum', 'info', `Kelas ${isi.kode_kelas} tersimpan. ${res.catatan}`);
@@ -1491,21 +1877,276 @@ function saveKelas() {
   });
 }
 
-// --- 7. Ekspor & WA ---
+// Ruangan
+function openRuangModal(kode, isian) {
+  const lama = kode ? DATA.master.ruangan.find(r => r.kode_ruangan === kode) : null;
+  const r = isian || lama || { kode_ruangan: '', lokasi: APP_STATE.lokasi === INDUK ? 'Pusat' : LOKASI_LUAR[APP_STATE.lokasi] ? APP_STATE.lokasi : '', kapasitas: 1 };
+  APP_STATE.ruangDibuka = lama ? lama.kode_ruangan : '';
+  qs('#ruangModalJudul').textContent = lama ? `Edit ruangan ${lama.kode_ruangan}` : 'Tambah ruangan';
+  qs('#rKode').value = r.kode_ruangan;
+  const daftar = LOKASI_INDUK.concat(Object.keys(LOKASI_LUAR));
+  qs('#rLokasi').innerHTML = '<option value="">Pilih lokasi</option>' + (r.lokasi && !daftar.includes(r.lokasi) ? [r.lokasi] : []).concat(daftar).map(l => `<option>${esc(l)}</option>`).join('');
+  qs('#rLokasi').value = r.lokasi;
+  qs('#rKapasitas').value = r.kapasitas;
+  qs('#ruangNote').textContent = '';
+  bukaDialog('#ruangModal');
+}
+
+function saveRuang() {
+  const kodeLama = APP_STATE.ruangDibuka, periode = APP_STATE.periodeAktif;
+  const isi = { kode_lama: kodeLama, kode_ruangan: qs('#rKode').value.trim(), lokasi: qs('#rLokasi').value, kapasitas: Math.round(Number(qs('#rKapasitas').value)) || 0 };
+  const lama = DATA.master.ruangan.find(r => r.kode_ruangan === kodeLama);
+  const masalah = !isi.kode_ruangan ? 'Nama ruangan wajib diisi.'
+    : DATA.master.ruangan.some(r => r !== lama && r.kode_ruangan.toUpperCase() === isi.kode_ruangan.toUpperCase()) ? `Ruangan ${isi.kode_ruangan} sudah ada.`
+    : !isi.lokasi ? 'Pilih lokasi ruangan.'
+    : isi.kapasitas < 1 || isi.kapasitas > 20 ? 'Isi jumlah kelas bersamaan, dari 1 sampai 20.' : '';
+  qs('#ruangNote').textContent = masalah;
+  if (masalah) return;
+
+  const cadangan = {};
+  ['ruangan', 'kelas', 'kelasNonaktif'].forEach(k => { cadangan[k] = DATA.master[k]; });
+  const baru = { kode_ruangan: isi.kode_ruangan, lokasi: isi.lokasi, kapasitas: isi.kapasitas, dikirim: true };
+  DATA.master.ruangan = lama ? DATA.master.ruangan.map(r => (r === lama ? baru : r)) : DATA.master.ruangan.concat([baru]);
+  if (lama) {
+    const pindah = daftar => daftar.map(k => (k.ruangan === kodeLama ? Object.assign({}, k, { ruangan: isi.kode_ruangan, lokasi: isi.lokasi }) : k));
+    DATA.master.kelas = urutkanKelas(pindah(DATA.master.kelas));
+    DATA.master.kelasNonaktif = urutkanKelas(pindah(DATA.master.kelasNonaktif));
+  }
+  tutupDialog();
+  gambarUlang();
+  const sebelum = pekanIni().validasi.totalKonflik;
+  ubah('apiSaveRuangan', [isi, periode], {
+    tempat: 'kurikulum',
+    berhasil: res => { terimaMaster(res); terimaPekan(periode, res); kabariBentrok('kurikulum', periode, sebelum); },
+    batal: () => Object.assign(DATA.master, cadangan),
+    aksiGagal: { label: 'Buka formulirnya lagi', lakukan: () => openRuangModal(kodeLama, isi) }
+  });
+}
+
+// Jam sesi
+/** `isian` = ketikan yang gagal disimpan: { ikut, jam: [{ hari, sesi_ke, jam }] }. */
+function openJamModal(lokasi, isian) {
+  APP_STATE.jamDibuka = lokasi;
+  qs('#jamModalJudul').textContent = `Jam sesi ${lokasi}`;
+  qs('#jPilihan').hidden = lokasi === INDUK;
+  const ikut = lokasi !== INDUK && (isian ? !!isian.ikut : ikutJamInduk(lokasi));
+  qs(ikut ? '#jIkut' : '#jSendiri').checked = true;
+  qs('#jIsian').innerHTML = HARI.map(h => `<div class="jam-hari"><strong>${h}</strong><div>${[1, 2, 3].map(s => {
+    const tertulis = isian && isian.jam && isian.jam.find(x => x.hari === h && x.sesi_ke === s);
+    const [mulai, selesai] = (tertulis ? tertulis.jam : jamSesi(h, s, 'siswa', lokasi)).split('–').map(j => j.trim().replace('.', ':').padStart(5, '0'));
+    const input = (ujung, nilai) => `<input type="time" class="input" data-hari="${h}" data-sesi="${s}" data-ujung="${ujung}" value="${/^\d\d:\d\d$/.test(nilai) ? nilai : ''}" aria-label="${h} sesi ${s}, jam ${ujung}" />`;
+    return `<div class="jam-sesi"><span>Sesi ${s}</span>${input('mulai', mulai)}<span>–</span>${input('selesai', selesai)}</div>`;
+  }).join('')}</div></div>`).join('');
+  qs('#jamNote').textContent = '';
+  aturIsianJam();
+  bukaDialog('#jamModal');
+}
+function aturIsianJam() {
+  qs('#jBaris').hidden = !qs('#jSendiri').checked;
+  qs('#jamNote').textContent = '';
+}
+const isianJam = (hari, sesi, ujung) => qs(`#jIsian input[data-hari="${hari}"][data-sesi="${sesi}"][data-ujung="${ujung}"]`);
+/** Jam selesai diusulkan 90 menit sesudah jam mulai, selama belum diisi. */
+function usulJamSelesai(mulai) {
+  const selesai = isianJam(mulai.dataset.hari, mulai.dataset.sesi, 'selesai');
+  if (!mulai.value || selesai.value) return;
+  const [j, m] = mulai.value.split(':').map(Number), menit = j * 60 + m + 90;
+  if (menit < 1440) selesai.value = `${String(Math.floor(menit / 60)).padStart(2, '0')}:${String(menit % 60).padStart(2, '0')}`;
+}
+function terapkanJamSenin() {
+  qsa('#jIsian input').forEach(i => { i.value = isianJam('Senin', i.dataset.sesi, i.dataset.ujung).value; });
+}
+
+function saveJam() {
+  const lokasi = APP_STATE.jamDibuka, periode = APP_STATE.periodeAktif;
+  const ikut = lokasi !== INDUK && qs('#jIkut').checked;
+  const jam = [];
+  let masalah = '';
+  if (!ikut) {
+    HARI.forEach(h => {
+      let akhir = '';
+      [1, 2, 3].forEach(s => {
+        const mulai = isianJam(h, s, 'mulai').value, selesai = isianJam(h, s, 'selesai').value;
+        const salah = !mulai !== !selesai ? `Lengkapi jam mulai dan selesai ${h} sesi ${s}, atau kosongkan keduanya.`
+          : mulai && selesai <= mulai ? `Jam selesai ${h} sesi ${s} harus sesudah jam mulai.`
+          : mulai && akhir && mulai < akhir ? `${h} sesi ${s} harus mulai sesudah sesi sebelumnya selesai.` : '';
+        masalah = masalah || salah;
+        if (selesai) akhir = selesai;
+        jam.push({ hari: h, sesi_ke: s, jam: mulai && selesai ? `${mulai}–${selesai}`.replace(/:/g, '.') : '' });
+      });
+    });
+    if (!masalah && !jam.some(x => x.jam)) masalah = 'Isi minimal satu sesi.';
+  }
+  qs('#jamNote').textContent = masalah;
+  if (masalah) return;
+
+  const isi = { lokasi: lokasi, ikut: ikut, jam: jam };
+  const cadangan = { waktu: DATA.master.waktu, waktuLokasi: DATA.master.waktuLokasi };
+  const baris = jam.filter(x => x.jam).map(x => ({ hari: x.hari, sesi_ke: x.sesi_ke, jam_siswa: x.jam, jam_pengajar: x.jam, aktif: true }));
+  if (lokasi === INDUK) DATA.master.waktu = baris;
+  else {
+    DATA.master.waktuLokasi = Object.assign({}, DATA.master.waktuLokasi);
+    if (ikut) delete DATA.master.waktuLokasi[lokasi];
+    else DATA.master.waktuLokasi[lokasi] = baris;
+  }
+  tutupDialog();
+  gambarUlang();
+  const sebelum = pekanIni().validasi.totalKonflik;
+  ubah('apiSaveWaktu', [isi, periode], {
+    tempat: 'kurikulum',
+    berhasil: res => { terimaMaster(res); terimaPekan(periode, res); kabariBentrok('kurikulum', periode, sebelum); },
+    batal: () => Object.assign(DATA.master, cadangan),
+    aksiGagal: { label: 'Buka formulirnya lagi', lakukan: () => openJamModal(lokasi, isi) }
+  });
+}
+
+// --- 7. Hari Libur ---
+/** Tanggal libur berurutan yang namanya sama menjadi satu rentang. Hari Minggu di tengahnya tidak memutus rentang. */
+function rentangLibur() {
+  const hasil = [];
+  (DATA.master.daftarLibur || []).forEach(l => {
+    const r = hasil[hasil.length - 1], akhir = r && r.tanggal[r.tanggal.length - 1];
+    if (r && r.keterangan === l.keterangan && r.kbm_libur === l.kbm_libur && l.tanggal === addDaysIso(akhir, urutanHari(akhir) === 5 ? 2 : 1)) r.tanggal.push(l.tanggal);
+    else hasil.push({ tanggal: [l.tanggal], keterangan: l.keterangan, kbm_libur: l.kbm_libur });
+  });
+  return hasil;
+}
+const sebutTanggalLibur = r => {
+  const tgl = t => `${getDayName(t)}, ${fmtDateId(t)}`;
+  return r.tanggal.length === 1 ? tgl(r.tanggal[0]) : `${tgl(r.tanggal[0])} s.d. ${tgl(r.tanggal[r.tanggal.length - 1])}`;
+};
+
+function renderLibur() {
+  const semua = rentangLibur(), hariIni = hariIniIso();
+  const lewat = semua.filter(r => r.tanggal[r.tanggal.length - 1] < hariIni), nanti = semua.filter(r => !lewat.includes(r));
+  const menunggu = liburDikirim > 0;
+  const baris = r => `<tr>
+      <td><strong>${esc(sebutTanggalLibur(r))}</strong>${r.tanggal.length > 1 ? ` <span class="muted">${r.tanggal.length} hari KBM</span>` : ''}</td>
+      <td>${esc(r.keterangan)}</td>
+      <td><span class="chip ${r.kbm_libur ? 'chip-teal' : ''}">${r.kbm_libur ? 'KBM libur' : 'Tetap masuk'}</span></td>
+      <td class="kolom-aksi"><button class="btn btn-outline btn-sm btn-edit-libur" data-mulai="${r.tanggal[0]}" ${menunggu ? 'disabled' : ''}>${ikon('pencil')}<span>Edit</span></button>
+        <button class="btn btn-outline-danger btn-sm btn-hapus-libur" data-mulai="${r.tanggal[0]}" ${menunggu ? 'disabled' : ''}>Hapus</button></td>
+    </tr>`;
+  qs('#liburTable tbody').innerHTML = nanti.map(baris).join('') || '<tr><td colspan="4" class="muted">Belum ada hari libur mulai hari ini. Klik Tambah Libur untuk menulisnya.</td></tr>';
+  qs('#liburLewat').hidden = !lewat.length;
+  qs('#liburLewat summary').textContent = `Sudah lewat (${lewat.length})`;
+  qs('#liburLewatTable tbody').innerHTML = lewat.reverse().map(baris).join('');
+}
+
+/** Buka formulir libur. `r` = rentang yang diubah, kosong untuk libur baru. `isian` = ketikan yang gagal disimpan. */
+function openLiburModal(r, isian) {
+  APP_STATE.liburDibuka = r ? r.tanggal : null;
+  const isi = isian || (r ? { mulai: r.tanggal[0], selesai: r.tanggal.length > 1 ? r.tanggal[r.tanggal.length - 1] : '', keterangan: r.keterangan, kbm_libur: r.kbm_libur }
+    : { mulai: '', selesai: '', keterangan: '', kbm_libur: true });
+  qs('#liburModalJudul').textContent = r ? 'Edit hari libur' : 'Tambah hari libur';
+  qs('#lNama').value = isi.keterangan;
+  qs('#lMulai').value = isi.mulai;
+  qs('#lSelesai').value = isi.selesai;
+  qs('#lLibur').checked = isi.kbm_libur;
+  qs('#liburNote').textContent = '';
+  aturTanggalLibur();
+  bukaDialog('#liburModal');
+}
+const aturTanggalLibur = () => ringkasTanggal('#lMulai', '#lSelesai', '#lRingkas');
+/** Sebutkan rentang tanggal yang dipilih di formulir, beserta jumlah hari KBM-nya. */
+function ringkasTanggal(selMulai, selSelesai, selRingkas) {
+  const mulai = qs(selMulai).value, selesai = qs(selSelesai).value;
+  qs(selSelesai).min = mulai;
+  const jumlah = !mulai || (selesai && selesai < mulai) ? 0 : tanggalKbm(mulai, selesai || mulai).length;
+  qs(selRingkas).textContent = !mulai ? '' : !jumlah ? (selesai && selesai < mulai ? 'Tanggal selesai lebih awal daripada tanggal mulai.' : 'Hari Minggu memang tidak ada KBM.')
+    : `${sebutTanggalLibur({ tanggal: selesai && selesai !== mulai ? [mulai, selesai] : [mulai] })}, ${jumlah} hari KBM.`;
+}
+/** Tanggal Senin sampai Sabtu di antara dua tanggal, paling banyak 120 hari. */
+function tanggalKbm(mulai, selesai) {
+  const hasil = [];
+  for (let t = mulai, n = 0; t <= selesai && n < 120; t = addDaysIso(t, 1), n++) if (urutanHari(t) < 6) hasil.push(t);
+  return hasil;
+}
+
+let liburDikirim = 0; // perubahan hari libur yang belum dijawab server
+function pasangLibur(daftar) {
+  DATA.master.daftarLibur = daftar.sort((a, b) => (a.tanggal < b.tanggal ? -1 : 1));
+  DATA.master.libur = daftar.filter(l => l.kbm_libur);
+}
+
+function saveLibur() {
+  const lama = APP_STATE.liburDibuka;
+  const isi = { lama: lama || [], mulai: qs('#lMulai').value, selesai: qs('#lSelesai').value || qs('#lMulai').value, keterangan: qs('#lNama').value.trim().replace(/\s+/g, ' '), kbm_libur: qs('#lLibur').checked };
+  const semua = DATA.master.daftarLibur || [];
+  const tanggal = isi.mulai && isi.selesai >= isi.mulai ? tanggalKbm(isi.mulai, isi.selesai) : [];
+  const lain = semua.filter(l => !isi.lama.includes(l.tanggal));
+  const ada = lain.filter(l => tanggal.includes(l.tanggal));
+  const masalah = !isi.keterangan ? 'Isi nama hari liburnya.'
+    : !isi.mulai ? 'Pilih tanggal liburnya.'
+    : isi.selesai < isi.mulai ? 'Tanggal selesai harus sama atau sesudah tanggal mulai.'
+    : !tanggal.length ? 'Hari Minggu memang tidak ada KBM, jadi tidak perlu ditulis.'
+    : ada.length === tanggal.length ? `${fmtDateId(ada[0].tanggal)} sudah tercatat sebagai ${ada[0].keterangan}. Ubah yang sudah ada.` : '';
+  qs('#liburNote').textContent = masalah;
+  if (masalah) return;
+  const baru = lain.map(l => (isi.kbm_libur && tanggal.includes(l.tanggal) ? Object.assign({}, l, { kbm_libur: true }) : l))
+    .concat(tanggal.filter(t => !ada.some(l => l.tanggal === t)).map(t => ({ tanggal: t, keterangan: isi.keterangan, kbm_libur: isi.kbm_libur })));
+  tutupDialog();
+  kirimLibur('apiSaveLibur', isi, baru, res => {
+    const n = (res.terdampak || []).reduce((jumlah, t) => jumlah + t.jumlah, 0);
+    if (!n) return;
+    const pekan = res.terdampak[0].periode_minggu;
+    pesan('libur', 'info', `Libur tersimpan. ${n} sesi sudah terlanjur dijadwalkan pada tanggal itu, di pekan ${sebutDaftar(res.terdampak.map(t => fmtPekan(t.periode_minggu)))}. Buka pekannya, lalu jalankan Generate Otomatis.`,
+      { label: 'Buka pekan ' + fmtPekan(pekan), lakukan: () => { switchMenu('matriks'); muatPekan(pekan); } });
+  }, { label: 'Buka formulirnya lagi', lakukan: () => openLiburModal(lama && { tanggal: lama }, isi) });
+}
+
+function hapusLibur(r) {
+  const isi = { lama: [], mulai: r.tanggal[0], selesai: r.tanggal[r.tanggal.length - 1], keterangan: r.keterangan, kbm_libur: r.kbm_libur };
+  const semua = DATA.master.daftarLibur;
+  kirimLibur('apiDeleteLibur', r.tanggal, semua.filter(l => !r.tanggal.includes(l.tanggal)), () =>
+    pesan('libur', 'baik', `${r.keterangan} dihapus.`, { label: 'Kembalikan', lakukan: () => kirimLibur('apiSaveLibur', isi, semua.slice(), () => {}) }));
+}
+
+function kirimLibur(fnName, isi, daftarBaru, sesudah, aksiGagal) {
+  const periode = APP_STATE.periodeAktif;
+  const cadangan = { libur: DATA.master.libur, daftarLibur: DATA.master.daftarLibur };
+  pasangLibur(daftarBaru);
+  liburDikirim++;
+  gambarUlang();
+  ubah(fnName, [isi, periode], {
+    tempat: 'libur',
+    berhasil: res => { liburDikirim--; terimaMaster(res); terimaPekan(periode, res); sesudah(res); },
+    batal: () => { liburDikirim--; Object.assign(DATA.master, cadangan); },
+    aksiGagal: aksiGagal
+  });
+}
+
+// --- 8. Ekspor & WA ---
 function renderExportSummary() {
   const p = pekanIni();
   const { luarKota, validasi: v } = p;
+  const lokasiSesi = {};
+  DATA.master.kelas.forEach(k => { lokasiSesi[k.kode_kelas] = kelompokLokasi(k.lokasi); });
+  const sesiDi = lokasi => p.jadwal.filter(j => lokasi.includes(lokasiSesi[j.kode_kelas])).length;
+  gambarPilihanLokasi('#lokasiEkspor', () => null);
+
+  const tampil = lokasiTampil(), berisi = SEMUA_LOKASI.filter(l => sesiDi([l]));
+  const satu = tampil.length === 1;
+  const pekan = [0, 1, 2, 3, 4, 5].map(i => addDaysIso(APP_STATE.periodeAktif, i));
+  const libur = pekan.map(liburPada).filter(Boolean);
+  const kurang = satu ? (v.kekurangan || []).filter(k => lokasiSesi[k.kode_kelas] === tampil[0]).reduce((n, k) => n + k.kurang, 0) : v.totalKurang;
+  const bentrok = satu ? v.conflicts.filter(c => lokasiSesi[c.kode_kelas] === tampil[0]).length : v.totalKonflik;
+  const kota = kotaLokasi(tampil[0]);
+  const tugas = satu && kota !== INDUK ? luarKota.filter(lk => lk.kota === kota) : luarKota;
+  const tabSiswa = (satu ? tampil : berisi).map(l => (LOKASI_LUAR[l] ? LOKASI_LUAR[l].tab : 'JADWAL_SISWA'));
   qs('#waWeeklyBox').textContent = !p.ada ? kalimatKosong(p, '') : [
-    '*JADWAL KBM SSC PADANGSIDIMPUAN*',
+    `*JADWAL KBM SSC ${(satu ? tampil[0] : INDUK).toUpperCase()}*`,
     `Pekan Mulai : Senin, ${fmtDateId(APP_STATE.periodeAktif)}`,
-    `Total Sesi  : ${v.totalSesi} sesi`,
-    ...(v.totalKurang ? [`Belum Ada   : ${v.totalKurang} sesi`] : []),
-    `Status Cek  : ${v.totalKonflik === 0 ? 'AMAN (0 bentrok)' : v.totalKonflik + ' konflik'}`,
+    `Total Sesi  : ${satu ? sesiDi(tampil) : v.totalSesi} sesi`,
+    ...(!satu && berisi.length > 1 ? berisi.map(l => `- ${l}: ${sesiDi([l])} sesi`) : []),
+    ...(kurang ? [`Belum Ada   : ${kurang} sesi`] : []),
+    `Status Cek  : ${!bentrok ? 'AMAN (0 bentrok)' : bentrok + ' konflik'}`,
+    ...(libur.length ? ['', '*Hari Libur:*', ...libur.map(l => `- ${getDayName(l.tanggal)}, ${fmtDateId(l.tanggal)}: ${l.keterangan}`)] : []),
     '',
     '*Penugasan Luar Kota:*',
-    ...(luarKota.length ? luarKota.map(lk => `- ${lk.inisial}: ${lk.kota} (${sebutHari(lk.hari)})`) : ['- Tidak ada penugasan luar kota.']),
+    ...(tugas.length ? tugas.map(lk => `- ${lk.inisial}: ${lk.kota} (${sebutHari(lk.hari)})`) : ['- Tidak ada penugasan luar kota.']),
     '',
-    'Silakan cek tab JADWAL_SISWA (untuk grup siswa) dan JADWAL_PENGAJAR (untuk grup pengajar) di Google Sheets.'
+    `Silakan cek tab ${sebutDaftar(tabSiswa.length ? tabSiswa : ['JADWAL_SISWA'])} (untuk grup siswa) dan JADWAL_PENGAJAR (untuk grup pengajar) di Google Sheets.`
   ].join('\n');
 }
 
@@ -1519,25 +2160,33 @@ function syncToSheets(btn) {
   }).then(() => { btn.disabled = false; });
 }
 
+/** Satu berkas untuk lokasi yang dipilih. Tiap lokasi mendapat tabelnya sendiri, karena jam dan kelasnya berbeda. */
 function downloadCsv(mode, btn) {
-  const kelasList = DATA.master.kelas;
   const slot = {};
   pekanIni().jadwal.forEach(j => { slot[kunciSlot(j)] = j; });
-  const rows = [['HARI_TANGGAL', 'WAKTU', ...kelasList.map(k => k.kode_kelas)]];
-  HARI.forEach((hari, dIdx) => {
-    const tanggal = addDaysIso(APP_STATE.periodeAktif, dIdx);
-    [1, 2, 3].forEach(sesi => {
-      rows.push([`${hari}, ${fmtDateId(tanggal)}`, jamSesi(hari, sesi, mode), ...kelasList.map(k => {
-        const hit = slot[`${tanggal}|${sesi}|${k.kode_kelas}`];
-        return !hit ? '' : mode === 'siswa' ? mapelLabel(hit.kode_mapel) : `${mapelLabel(hit.kode_mapel)} (${hit.inisial_pengajar})`;
-      })]);
+  const semua = DATA.master.kelas.filter(k => !k.belum_diatur);
+  const tampil = lokasiTampil().filter((l, i, d) => kelasDi(semua, l).length || d.length === 1);
+  const rows = [];
+  tampil.forEach(lokasi => {
+    const kelasList = kelasDi(semua, lokasi);
+    if (tampil.length > 1) rows.push(...(rows.length ? [['']] : []), [lokasi.toUpperCase()]);
+    rows.push(['HARI_TANGGAL', 'WAKTU', ...kelasList.map(k => k.kode_kelas)]);
+    HARI.forEach((hari, dIdx) => {
+      const tanggal = addDaysIso(APP_STATE.periodeAktif, dIdx), libur = liburPada(tanggal);
+      [1, 2, 3].forEach(sesi => {
+        rows.push([`${hari}, ${fmtDateId(tanggal)}${libur ? ' (LIBUR ' + libur.keterangan + ')' : ''}`, jamSesi(hari, sesi, mode, lokasi), ...kelasList.map(k => {
+          const hit = slot[`${tanggal}|${sesi}|${k.kode_kelas}`];
+          return !hit ? '' : mode === 'siswa' ? mapelLabel(hit.kode_mapel) : `${mapelLabel(hit.kode_mapel)} (${hit.inisial_pengajar})`;
+        })]);
+      });
     });
   });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `JADWAL_${mode.toUpperCase()}_${APP_STATE.periodeAktif}.csv`;
+  const nama = tampil.length === 1 && tampil[0] !== INDUK ? '_' + tampil[0].toUpperCase().replace(/\W+/g, '_') : '';
+  a.download = `JADWAL_${mode.toUpperCase()}${nama}_${APP_STATE.periodeAktif}.csv`;
   a.click();
   URL.revokeObjectURL(url);
   tandaiTombol(btn, 'Terunduh');
@@ -1564,10 +2213,10 @@ function cetak() {
  * Ukuran halaman, lebar kolom hari dan jam, serta jarak tepi sel sama dengan bagian @media print di style.css.
  */
 function sesuaikanCetak() {
-  const tabel = qs('#matrixTable');
-  const baris = qsa('#matrixBody tr').map(tr => [...tr.querySelectorAll('td.slot-cell:not(.empty)')]);
-  const jumlahKelas = qsa('#matrixHead th').length - 2;
-  if (jumlahKelas < 1) return;
+  qsa('.blok-lokasi[data-jumlah]').forEach(blok => sesuaikanCetakTabel(blok, Number(blok.dataset.jumlah)));
+}
+function sesuaikanCetakTabel(blok, jumlahKelas) {
+  const baris = Array.from(blok.querySelectorAll('tbody tr'), tr => [...tr.querySelectorAll('td.slot-cell:not(.empty)')]);
   const lebarSel = (1082 - 28 - 54) / jumlahKelas - 3;
   const ukur = document.createElement('div');
   ukur.className = 'ukur-cetak';
@@ -1575,7 +2224,7 @@ function sesuaikanCetak() {
   ukur.innerHTML = baris.map(sel => sel.map(td => `<div>${td.innerHTML}</div>`).join('')).join('');
   document.body.appendChild(ukur);
   const kotak = [...ukur.children];
-  let huruf = 11;
+  let huruf = jumlahKelas > 8 ? 11 : 14; // tabel berkolom sedikit boleh memakai huruf yang lebih besar
   let tinggi = 0;
   for (; huruf > 6; huruf -= 0.25) {
     ukur.style.fontSize = `${huruf}px`;
@@ -1596,8 +2245,8 @@ function sesuaikanCetak() {
   ukur.remove();
   // Sisa tinggi halaman dibagi rata supaya baris tidak berdempetan
   const longgar = Math.max(0, Math.min(8, (674 - tinggi) / baris.length));
-  tabel.style.setProperty('--huruf-cetak', `${huruf}px`);
-  tabel.style.setProperty('--jarak-cetak', `${(2 + longgar / 2).toFixed(2)}px`);
+  blok.style.setProperty('--huruf-cetak', `${huruf}px`);
+  blok.style.setProperty('--jarak-cetak', `${(2 + longgar / 2).toFixed(2)}px`);
 }
 
 function pasangKejadian() {
@@ -1636,14 +2285,18 @@ function pasangKejadian() {
   klik('#btnOpenAddTeacher', () => openTeacherModal(''));
   qs('#teacherForm').addEventListener('submit', e => { e.preventDefault(); saveTeacher(); });
   qs('#tInisial').addEventListener('input', periksaInisial);
-  ['#tKelasSemua', '#tKelasTertentu', '#tKelas', '#tNi'].forEach(id => qs(id).addEventListener('change', aturPilihanKelas));
+  ['#tKelasSemua', '#tKelasTertentu', '#tKelas', '#tNi', '#tSipirok', '#tPanya'].forEach(id => qs(id).addEventListener('change', aturPilihanKelas));
+  ['#tJamSemua', '#tJamTertentu', '#tJam'].forEach(id => qs(id).addEventListener('change', aturJamMengajar));
+  qs('#tJam').addEventListener('click', e => { const t = e.target.closest('.jam-judul'); if (t) { ketukJudulJam('#tJam', t, false); aturJamMengajar(); } });
   klik('#btnSemuaKelas', centangSemuaKelas);
   klik('#btnOpenAddKelas', () => openKelasModal(''));
   qs('#kelasForm').addEventListener('submit', e => { e.preventDefault(); saveKelas(); });
   qs('#kKode').addEventListener('input', periksaKodeKelas);
   qs('#kJam').addEventListener('change', hitungJamKelas);
   qs('#kSesi').addEventListener('input', hitungJamKelas);
-  qs('#kJam').addEventListener('click', e => { const t = e.target.closest('.jam-judul'); if (t) ketukJudulJam(t); });
+  qs('#kJam').addEventListener('click', e => { const t = e.target.closest('.jam-judul'); if (t) { ketukJudulJam('#kJam', t, true); hitungJamKelas(); } });
+  qs('#kRuangan').addEventListener('change', gantiRuangKelas);
+  qs('#kSalin').addEventListener('change', salinKelas);
   qs('#kMapel').addEventListener('change', hitungMateriKelas);
   klik('#btnMapelBaru', () => bukaMapelBaru(true));
   klik('#btnBatalMapelBaru', () => bukaMapelBaru(false));
@@ -1651,6 +2304,21 @@ function pasangKejadian() {
   qs('#mbNama').addEventListener('input', () => { if (!qs('#mbKode').dataset.disentuh) qs('#mbKode').value = usulKodeMapel(qs('#mbNama').value); });
   qs('#mbKode').addEventListener('input', () => { qs('#mbKode').dataset.disentuh = '1'; });
   qs('#mapelBaruIsian').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tambahMapelBaru(); } });
+  klik('#btnOpenAddRuang', () => openRuangModal(''));
+  qs('#ruangForm').addEventListener('submit', e => { e.preventDefault(); saveRuang(); });
+  qs('#jamForm').addEventListener('submit', e => { e.preventDefault(); saveJam(); });
+  qs('#jSendiri').addEventListener('change', aturIsianJam);
+  qs('#jIkut').addEventListener('change', aturIsianJam);
+  qs('#jIsian').addEventListener('change', e => { if (e.target.dataset.ujung === 'mulai') usulJamSelesai(e.target); });
+  klik('#btnJamSemuaHari', terapkanJamSenin);
+  klik('#btnOpenAddLibur', () => openLiburModal(null));
+  qs('#liburForm').addEventListener('submit', e => { e.preventDefault(); saveLibur(); });
+  qs('#lMulai').addEventListener('change', aturTanggalLibur);
+  qs('#lSelesai').addEventListener('change', aturTanggalLibur);
+  klik('#btnOpenAddHalangan', () => openHalanganModal(null));
+  qs('#halanganForm').addEventListener('submit', e => { e.preventDefault(); saveHalangan(); });
+  qs('#hMulai').addEventListener('change', aturTanggalHalangan);
+  qs('#hSelesai').addEventListener('change', aturTanggalHalangan);
   klik('.tutup-dialog', tutupDialog);
 
   // Isi yang digambar ulang: satu pendengar untuk seluruh halaman
@@ -1661,6 +2329,13 @@ function pasangKejadian() {
     else if ((el = cari('.tab-hari'))) { APP_STATE.hari = Number(el.dataset.hari); gambarUlang(); simpanKePerangkat(); qs(`.tab-hari[data-hari="${APP_STATE.hari}"]`).focus(); }
     else if ((el = cari('[data-gulir]'))) { e.preventDefault(); qs('#' + el.dataset.gulir).scrollIntoView({ block: 'start' }); }
     else if ((el = cari('.pil-hari'))) ketukHari(el);
+    else if ((el = cari('.pil-lokasi'))) { APP_STATE.lokasi = el.dataset.lokasi; simpanTampilan(); gambarUlang(); }
+    else if ((el = cari('.btn-edit-ruang'))) openRuangModal(el.dataset.ruang);
+    else if ((el = cari('.btn-edit-jam'))) openJamModal(el.dataset.lokasi);
+    else if ((el = cari('.btn-edit-libur'))) openLiburModal(rentangLibur().find(r => r.tanggal[0] === el.dataset.mulai));
+    else if ((el = cari('.btn-hapus-libur'))) hapusLibur(rentangLibur().find(r => r.tanggal[0] === el.dataset.mulai));
+    else if ((el = cari('.btn-edit-halangan'))) openHalanganModal(cariHalangan(el.dataset.kunci));
+    else if ((el = cari('.btn-hapus-halangan'))) hapusHalangan(cariHalangan(el.dataset.kunci));
     else if ((el = cari('.btn-edit-lk'))) openLkModal(cariTugas(el.dataset));
     else if ((el = cari('.btn-del-lk'))) kirimTugas(cariTugas(el.dataset), null);
     else if ((el = cari('.btn-edit-kelas'))) openKelasModal(el.dataset.kelas);
