@@ -1,10 +1,10 @@
-# Generator Jadwal KBM – SSC Padangsidimpuan
+# Penyusun Jadwal KBM SSC Padangsidimpuan
 
 Halaman web untuk koordinator jadwal KBM SSC Padangsidimpuan. Repo ini hanya berisi tampilan. Data dan penyusunan jadwal berjalan di Google Apps Script yang terhubung ke Google Sheets.
 
 | Berkas | Isi |
 | :--- | :--- |
-| `index.html` | Halaman masuk dan delapan menu, termasuk formulir pengajar, pengajar berhalangan, luar kota, kelas, dan hari libur |
+| `index.html` | Halaman masuk dan sembilan menu beserta formulirnya |
 | `style.css` | Tampilan, termasuk untuk HP dan cetak |
 | `app.js` | Logika halaman |
 | `config.js` | Alamat server dan pilihan tata letak. **Hanya berkas ini yang perlu diubah.** |
