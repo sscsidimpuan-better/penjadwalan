@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.28-13" />
+  <link rel="stylesheet" href="style.css?v=2026.12.28-19" />
 </head>
 <body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
@@ -47,6 +47,7 @@
     <symbol id="i-chevron-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></symbol>
     <symbol id="i-check-lg" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1z"/></symbol>
     <symbol id="i-three-dots" viewBox="0 0 16 16"><path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></symbol>
     <symbol id="i-plus-lg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></symbol>
     <symbol id="i-x-lg" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></symbol>
@@ -120,6 +121,9 @@
           <button class="nav-btn" data-menu="libur">
             <svg class="ikon" aria-hidden="true"><use href="#i-calendar-x"/></svg><span class="teks-panjang">Hari Libur</span><span class="teks-pendek">Libur</span>
           </button>
+          <button class="nav-btn" data-menu="aturan">
+            <svg class="ikon" aria-hidden="true"><use href="#i-sliders"/></svg><span class="teks-panjang">Aturan Generate</span><span class="teks-pendek">Aturan</span>
+          </button>
           <button class="nav-btn" data-menu="ekspor">
             <svg class="ikon" aria-hidden="true"><use href="#i-whatsapp"/></svg><span class="teks-panjang">Ekspor &amp; Arsip WA</span><span class="teks-pendek">Ekspor</span>
           </button>
@@ -128,7 +132,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div><strong>Jarak materi:</strong> minimal 4 hari</div>
+        <div><strong>Jarak materi:</strong> minimal <span id="jarakMateri">4</span> hari</div>
         <div><span class="contoh-merah"></span> Bentrok atau jadwal sama</div>
       </div>
     </nav>
@@ -181,6 +185,7 @@
 
           <div id="lokasiMatriks" class="baris-pil-lokasi no-print" role="group" aria-label="Lokasi yang ditampilkan"></div>
           <p id="belumDiatur" class="catatan-lokasi no-print" hidden></p>
+          <div id="rencanaKurang" class="catatan-lokasi no-print" hidden></div>
 
           <div id="tabelLokasi"></div>
 
@@ -200,7 +205,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Sesi yang Belum Terjadwal</div>
-                <div class="card-sub">Lengkapi data atau isi slotnya secara manual. Slot manual dipertahankan saat Generate Otomatis dijalankan lagi.</div>
+                <div class="card-sub">Ubah salah satu yang disarankan, lalu jalankan Generate Otomatis lagi, atau isi slotnya secara manual. Slot manual tetap dipertahankan.</div>
               </div>
             </div>
             <div id="shortageList"></div>
@@ -245,6 +250,15 @@
         <!-- 3. TUGAS LUAR KOTA -->
         <section id="panel-luarkota" class="menu-panel">
           <div class="pesan" data-pesan="luarkota" hidden></div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Pengajar ke Sipirok dan Panyabungan</div>
+                <div class="card-sub">Generate hanya memakai nama yang dipilih di sini. Jumlah pengajar tiap hari bisa diubah dengan tombol Jumlah.</div>
+              </div>
+            </div>
+            <div id="rencanaKota" class="rencana-kota"></div>
+          </div>
           <div class="card">
             <div class="card-header">
               <div>
@@ -476,7 +490,31 @@
           </div>
         </section>
 
-        <!-- 8. EKSPOR & ARSIP WA -->
+        <!-- 8. ATURAN GENERATE -->
+        <section id="panel-aturan" class="menu-panel">
+          <div class="pesan" data-pesan="aturan" hidden></div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-sliders"/></svg> Aturan yang Bisa Diatur</div>
+                <div class="card-sub">Setiap perubahan langsung tersimpan, dan dipakai saat Generate Otomatis berikutnya.</div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btnAturanBawaan">Kembalikan ke bawaan</button>
+            </div>
+            <div id="aturanIsi"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-list"/></svg> Urutan yang Diikuti Generate</div>
+                <div class="card-sub">Daftar ini mengikuti pilihan di atas.</div>
+              </div>
+            </div>
+            <div id="aturanUrutan" class="aturan-urutan"></div>
+          </div>
+        </section>
+
+        <!-- 9. EKSPOR & ARSIP WA -->
         <section id="panel-ekspor" class="menu-panel">
           <div class="pesan" data-pesan="ekspor" hidden></div>
           <div id="lokasiEkspor" class="baris-pil-lokasi" role="group" aria-label="Lokasi yang diunduh, dicetak, dan diringkas"></div>
@@ -601,6 +639,15 @@
           <input id="tMaxMinggu" type="number" class="input" min="1" max="18" inputmode="numeric" />
         </div>
       </div>
+      <div class="field-group" id="tLuarBaris">
+        <label class="field-label" for="tMaxLuar">Batas Sesi per Hari di Sipirok dan Panyabungan</label>
+        <select id="tMaxLuar" class="select"><option value="0">Sama dengan batas per hari</option><option value="1">1 sesi</option><option value="2">2 sesi</option><option value="3">3 sesi</option></select>
+      </div>
+      <div class="field-group" id="tUtamaBaris">
+        <label class="field-label" for="tUtama">Sesi per Hari yang Diutamakan di Sipirok dan Panyabungan</label>
+        <select id="tUtama" class="select"><option value="0">Tidak diatur</option><option value="1">1 sesi</option><option value="2">2 sesi</option><option value="3">3 sesi</option></select>
+        <p class="catatan muted">Generate mengutamakan jumlah ini, tetapi boleh lebih bila diperlukan supaya tidak ada sesi yang kosong.</p>
+      </div>
       <label class="pilihan-aktif" id="tAktifBaris"><input type="checkbox" id="tAktif" /> <span>Pengajar aktif <span class="muted">(bila dimatikan, tidak ikut dijadwalkan)</span></span></label>
       <p id="teacherNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
@@ -675,6 +722,74 @@
     </form>
   </div>
 
+  <!-- Dialog Pengajar ke Sipirok dan Panyabungan -->
+  <div id="rencanaModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rencanaJudul">
+    <form class="modal modal-lebar" id="rencanaForm" novalidate>
+      <h3 class="modal-title" id="rencanaJudul"></h3>
+      <p id="rencanaMeta" class="muted"></p>
+      <p class="catatan muted">Ketuk hari keberangkatannya, atau ketuk nama untuk semua harinya sekaligus. Kotak bergaris putus-putus berarti tidak bisa mengajar, bertugas di kota lain, atau jumlah pengajar hari itu sudah penuh.
+        <button type="button" class="tombol-teks" id="btnSalinRencana">Salin dari pekan lalu</button></p>
+      <div id="rencanaIsi"></div>
+      <p id="rencanaNote" class="catatan" role="status"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveRencana">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dialog Jumlah Pengajar ke Sipirok dan Panyabungan -->
+  <div id="jumlahModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jumlahJudul">
+    <form class="modal" id="jumlahForm" novalidate>
+      <h3 class="modal-title" id="jumlahJudul"></h3>
+      <p class="catatan muted">Berlaku untuk semua pekan. Generate mengejar jumlah yang dibutuhkan, dan menambah sampai jumlah paling banyak hanya bila masih ada sesi kosong.</p>
+      <div id="jumlahIsi" class="jumlah-hari"></div>
+      <p id="jumlahNote" class="teks-merah catatan" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dialog Sesi yang Diutamakan di Luar Kota -->
+  <div id="utamaModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="utamaJudul">
+    <form class="modal" id="utamaForm" novalidate>
+      <h3 class="modal-title" id="utamaJudul">Sesi yang diutamakan di luar kota</h3>
+      <p class="catatan muted">Pilih pengajar yang di Sipirok dan Panyabungan cukup sekian sesi sehari. Generate mengutamakannya, tetapi boleh lebih bila tanpa itu ada sesi yang kosong.</p>
+      <div id="utamaIsi" class="utama-daftar"></div>
+      <div class="field-group">
+        <label class="field-label" for="utamaTambah">Tambah Pengajar</label>
+        <select id="utamaTambah" class="select"></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dialog Komposisi Rumpun -->
+  <div id="komposisiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="komposisiJudul">
+    <form class="modal" id="komposisiForm" novalidate>
+      <h3 class="modal-title" id="komposisiJudul">Komposisi rumpun materi</h3>
+      <fieldset class="field-group">
+        <legend class="field-label">Banyaknya Materi dalam Sepekan</legend>
+        <div id="komposisiAngka" class="komposisi-angka"></div>
+      </fieldset>
+      <fieldset class="field-group">
+        <legend class="field-label">Kelas yang Memakai Aturan Ini</legend>
+        <div id="komposisiKelas" class="pilihan-kelas"></div>
+      </fieldset>
+      <p class="catatan muted">Kelas yang dipilih masuk satu sesi sehari, dan tiap materinya sekali dalam sepekan.</p>
+      <p id="komposisiNote" class="teks-merah catatan" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Dialog Tambah dan Edit Kelas -->
   <div id="kelasModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kelasModalJudul">
     <form class="modal" id="kelasForm" novalidate>
@@ -710,7 +825,8 @@
         <legend class="field-label">Jam Masuk</legend>
         <p class="catatan muted">Ketuk jam yang dipakai kelas ini. Ketuk nama hari atau sesi untuk memilih sebaris sekaligus.</p>
         <div id="kJam" class="jam-kelas"></div>
-        <p id="kJamRingkas" class="catatan" role="status"></p>
+        <p class="catatan"><span id="kJamRingkas" role="status"></span> <button type="button" class="tombol-teks" id="btnIsiJam" hidden>Isi semua jam</button></p>
+        <p id="kJamBawaan" class="catatan muted" hidden><span id="kJamBawaanTeks"></span> <button type="button" class="tombol-teks" id="btnJamBawaan">Pakai jam ini</button></p>
       </fieldset>
       <fieldset class="field-group">
         <legend class="field-label">Materi Kelas Ini <span id="kMapelJumlah" class="muted"></span></legend>
@@ -779,6 +895,7 @@
       </div>
       <div id="jBaris">
         <p class="catatan muted">Kosongkan jam mulai dan selesai bila sesinya tidak ada.</p>
+        <p class="catatan muted" id="jBawaan" hidden>Sudah diisi dengan aturan jam di lokasi ini. Masih bisa diubah.</p>
         <button type="button" class="btn btn-outline btn-sm" id="btnJamSemuaHari">Pakai jam Senin untuk semua hari</button>
         <div id="jIsian"></div>
       </div>
@@ -820,6 +937,6 @@
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.28-13"></script>
+  <script src="app.js?v=2026.12.28-19"></script>
 </body>
 </html>
