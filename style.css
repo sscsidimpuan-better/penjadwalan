@@ -290,6 +290,17 @@ table.matrix td.slot-cell.dikirim { background: #F4F9E0; }
 .slot-guru { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 4px; background: var(--teal-muda); color: var(--dark-green); font-size: 12px; font-weight: 600; line-height: 1.4; }
 .conflict .slot-guru { background: var(--white); color: var(--merah-tua); }
 
+/* Tabel yang disalin menjadi gambar PNG. Ukurannya tetap, tidak mengikuti lebar layar. */
+.gambar-png { position: fixed; top: 0; left: -20000px; padding: 20px; background: #FFFFFF; color: var(--text-dark); }
+.gambar-png h3 { margin: 0; font-size: 22px; line-height: 1.3; color: var(--dark-green); }
+.gambar-png p { margin: 2px 0 14px; font-size: 15px; }
+.gambar-png table.matrix { table-layout: fixed; }
+.gambar-png table.matrix :is(th, td) { position: static; padding: 6px 5px; border-right: 1px solid var(--garis); border-radius: 0 !important; }
+.gambar-png table.matrix td.slot-cell { min-width: 0; height: 50px; }
+.gambar-png table.matrix .kolom-hari { width: 92px; min-width: 0; max-width: none; font-size: 13px; }
+.gambar-png table.matrix .kolom-jam { width: 92px; min-width: 0; max-width: none; font-size: 12px; white-space: nowrap; }
+.gambar-png .slot-mapel { font-size: 13px; }
+
 /* ==== 8. PAPAN HARIAN ==== */
 .papan { display: flex; flex-direction: column; gap: 14px; transition: opacity 0.2s ease; }
 .tab-hari-baris { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }

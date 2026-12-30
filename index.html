@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.30-22" />
+  <link rel="stylesheet" href="style.css?v=2026.12.30-22b" />
 </head>
 <body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
@@ -179,6 +179,7 @@
                 <button id="modeSiswaBtn" data-mode="siswa" aria-pressed="false">Siswa</button>
               </div>
               <button class="btn btn-outline" id="btnPrintMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak/PDF</span></button>
+              <button class="btn btn-outline" id="btnPngMatrix" title="Simpan jadwal sepekan sebagai gambar"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg><span>Unduh PNG</span></button>
               <button class="btn btn-outline" id="btnSyncFromMatrix" title="Tampilkan jadwal pekan ini pada semua tab jadwal di Google Sheets"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg><span>Tampilkan di Google Sheets</span></button>
             </div>
           </div>
@@ -587,13 +588,14 @@
                 </div>
               </div>
               <p class="muted" style="margin-bottom:12px;">
-                Tampilan di Google Sheets mencakup semua lokasi. Unduhan, cetakan, dan ringkasan mengikuti lokasi yang dipilih di atas. Saat dicetak, tiap lokasi mendapat halaman sendiri.
+                Tampilan di Google Sheets mencakup semua lokasi. Unduhan, cetakan, dan ringkasan mengikuti lokasi yang dipilih di atas. Saat dicetak, tiap lokasi mendapat halaman sendiri. Saat diunduh sebagai PNG, tiap lokasi mendapat gambar sendiri.
               </p>
               <div class="alat-tombol">
                 <button class="btn btn-primary" id="btnExportSheets"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Tampilkan di Google Sheets</button>
                 <button class="btn btn-outline" id="btnExportCsvSiswa"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg> Unduh CSV Siswa</button>
                 <button class="btn btn-outline" id="btnExportCsvPengajar"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg> Unduh CSV Pengajar</button>
                 <button class="btn btn-outline" id="btnPrintFromExport"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg> Cetak atau Simpan PDF</button>
+                <button class="btn btn-outline" id="btnPngFromExport"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg> Unduh PNG</button>
               </div>
             </div>
 
@@ -999,6 +1001,6 @@
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.30-22"></script>
+  <script src="app.js?v=2026.12.30-22b"></script>
 </body>
 </html>

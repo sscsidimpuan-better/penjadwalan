@@ -3004,14 +3004,17 @@ function downloadCsv(mode, btn) {
     });
   });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  const a = document.createElement('a');
-  a.href = url;
   const nama = tampil.length === 1 && tampil[0] !== INDUK ? '_' + tampil[0].toUpperCase().replace(/\W+/g, '_') : '';
-  a.download = `JADWAL_${mode.toUpperCase()}${nama}_${APP_STATE.periodeAktif}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  unduhBerkas(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `JADWAL_${mode.toUpperCase()}${nama}_${APP_STATE.periodeAktif}.csv`);
   tandaiTombol(btn, 'Terunduh');
+}
+
+function unduhBerkas(isi, nama) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(isi);
+  a.download = nama;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
 async function copyText(btn, str) {
@@ -3027,6 +3030,86 @@ async function copyText(btn, str) {
 function cetak() {
   switchMenu('matriks');
   setTimeout(() => { sesuaikanCetak(); window.print(); }, 150);
+}
+
+// --- Gambar PNG ---
+/**
+ * Satu gambar untuk tiap lokasi yang dipilih, berisi tabel sepekan seperti hasil cetak. Tabelnya disusun sendiri di luar layar,
+ * jadi hasilnya sama di laptop dan ponsel.
+ */
+async function unduhPng(btn) {
+  const p = pekanIni(), tempat = APP_STATE.menu, slot = {};
+  p.jadwal.forEach(j => { slot[kunciSlot(j)] = j; });
+  const lokasi = lokasiTampil().filter(l => p.jadwal.some(j => kelompokLokasi((kelasObj(j.kode_kelas) || {}).lokasi) === l));
+  if (!lokasi.length) { pesan(tempat, 'gagal', kalimatKosong(p, 'Belum ada jadwal yang dapat disimpan sebagai gambar.')); return; }
+  btn.disabled = true;
+  try {
+    for (const l of lokasi) {
+      const kelas = kelasDi(DATA.master.kelas.filter(k => !k.belum_diatur || p.jadwal.some(j => j.kode_kelas === k.kode_kelas)), l);
+      const isi = await gambarTabel(l, kelas, isiTabelPekan(p, slot, kelas, l, () => ''));
+      unduhBerkas(isi, `JADWAL_${APP_STATE.mode.toUpperCase()}_${l.toUpperCase().replace(/\W+/g, '_')}_${APP_STATE.periodeAktif}.png`);
+      if (lokasi.length > 1) await new Promise(lanjut => setTimeout(lanjut, 400)); // beberapa peramban melewatkan unduhan yang terlalu rapat
+    }
+    pesan(tempat, '', '');
+    tandaiTombol(btn, lokasi.length > 1 ? `${lokasi.length} gambar terunduh` : 'Terunduh');
+  } catch (err) {
+    console.error(err);
+    pesan(tempat, 'gagal', 'Gambar gagal dibuat di peramban ini. Gunakan Cetak/PDF atau coba peramban lain.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function gambarTabel(lokasi, kelas, isiTabel) {
+  const wadah = document.createElement('div');
+  wadah.className = 'gambar-png';
+  wadah.innerHTML = `<h3>JADWAL KBM SSC ${esc(lokasi.toUpperCase())}</h3><p>Pekan ${esc(fmtPekan(APP_STATE.periodeAktif))}</p><table class="matrix">${isiTabel}</table>`;
+  document.body.appendChild(wadah);
+  // Kata tidak dipotong, jadi kolom minimal selebar kata terpanjang
+  pengukurHuruf.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
+  const kata = [...wadah.querySelectorAll('.slot-mapel, th[scope="col"], tfoot td')].flatMap(el => el.textContent.split(/\s+/));
+  const kolom = Math.max(kelas.length > 8 ? 96 : 150, ...kata.map(k => Math.ceil(pengukurHuruf.measureText(k).width) + 14));
+  wadah.style.width = `${Math.max(560, 184 + kelas.length * kolom + 40)}px`;
+  try {
+    // Dua kali lebih tajam, asal tidak melewati batas ukuran kanvas di ponsel
+    const kanvas = lukis(wadah, Math.min(2, Math.sqrt(16e6 / (wadah.offsetWidth * wadah.offsetHeight))));
+    return new Promise((selesai, gagal) => kanvas.toBlob(isi => (isi ? selesai(isi) : gagal(new Error('Gambar kosong'))), 'image/png'));
+  } finally {
+    wadah.remove();
+  }
+}
+
+/** Memindahkan latar, garis, dan tulisan sebuah bagian halaman ke kanvas, kata demi kata pada letak yang sama. */
+function lukis(akar, skala) {
+  const batas = akar.getBoundingClientRect(), kanvas = document.createElement('canvas'), g = kanvas.getContext('2d');
+  kanvas.width = Math.ceil(batas.width * skala);
+  kanvas.height = Math.ceil(batas.height * skala);
+  g.scale(skala, skala);
+  g.translate(-batas.left, -batas.top);
+  [akar, ...akar.querySelectorAll('*')].forEach(el => {
+    const r = el.getBoundingClientRect(), gaya = getComputedStyle(el), sudut = parseFloat(gaya.borderTopLeftRadius) || 0;
+    if (!/, 0\)$|transparent/.test(gaya.backgroundColor)) {
+      g.fillStyle = gaya.backgroundColor;
+      g.beginPath();
+      if (sudut && g.roundRect) g.roundRect(r.left, r.top, r.width, r.height, sudut); else g.rect(r.left, r.top, r.width, r.height);
+      g.fill();
+    }
+    if (parseFloat(gaya.borderBottomWidth)) { g.fillStyle = gaya.borderBottomColor; g.fillRect(r.left, r.bottom - 1, r.width, 1); }
+    if (parseFloat(gaya.borderRightWidth)) { g.fillStyle = gaya.borderRightColor; g.fillRect(r.right - 1, r.top, 1, r.height); }
+    g.fillStyle = gaya.color;
+    g.font = `${gaya.fontWeight} ${gaya.fontSize} ${gaya.fontFamily}`;
+    el.childNodes.forEach(n => {
+      if (n.nodeType !== Node.TEXT_NODE) return;
+      for (const kata of n.data.matchAll(/\S+/g)) {
+        const letak = document.createRange();
+        letak.setStart(n, kata.index);
+        letak.setEnd(n, kata.index + kata[0].length);
+        const k = letak.getBoundingClientRect();
+        g.fillText(kata[0], k.left, k.top + g.measureText(kata[0]).fontBoundingBoxAscent);
+      }
+    });
+  });
+  return kanvas;
 }
 
 // --- Mulai ---
@@ -3107,6 +3190,7 @@ function pasangKejadian() {
   klik('button[data-tampilan]', b => { APP_STATE.tampilan = b.dataset.tampilan; simpanTampilan(); gambarUlang(); });
   klik('#btnSyncFromMatrix, #btnExportSheets', syncToSheets);
   klik('#btnPrintMatrix, #btnPrintFromExport', cetak);
+  klik('#btnPngMatrix, #btnPngFromExport', unduhPng);
   klik('#btnExportCsvSiswa', b => downloadCsv('siswa', b));
   klik('#btnExportCsvPengajar', b => downloadCsv('pengajar', b));
   klik('#btnCopyWaWeekly', b => copyText(b, qs('#waWeeklyBox').textContent));
