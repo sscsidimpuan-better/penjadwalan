@@ -203,6 +203,9 @@ fieldset { border: none; min-width: 0; }
 .grid-2.rapat { grid-template-columns: 1fr 1fr; gap: 12px; }
 .baris-daftar { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 9px 4px; border: none; border-bottom: 1px solid var(--garis); background: none; text-align: left; }
 .baris-daftar:last-child { border-bottom: none; }
+.aksi-kurang { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; background: var(--cream, #FFF9E5); border-radius: 12px; }
+.aksi-kurang[hidden] { display: none; }
+.aksi-kurang > span { flex: 1 1 320px; }
 .baris-kurang { flex-wrap: wrap; }
 .baris-kurang > :last-child { flex: 1 1 320px; min-width: 0; }
 .saran-kelas { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.29-20" />
+  <link rel="stylesheet" href="style.css?v=2026.12.29-21" />
 </head>
 <body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
@@ -209,6 +209,10 @@
                 <div class="card-sub">Ubah salah satu yang disarankan, lalu tekan Susun Otomatis lagi. Sesi juga dapat diisi secara manual dan isinya akan tetap dipertahankan.</div>
               </div>
             </div>
+            <div id="shortageAksi" class="aksi-kurang" hidden>
+              <span>Sesi di Sipirok, Panyabungan, dan SMAS NI juga dapat diisi pengajar yang belum berizin. Izinnya otomatis diaktifkan.</span>
+              <button class="btn btn-outline btn-sm" id="btnIsiSemua">Pakai semua pengajar</button>
+            </div>
             <div id="shortageList"></div>
           </div>
         </section>
@@ -388,7 +392,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Pengajar ke Sipirok dan Panyabungan</div>
-                <div class="card-sub">Jadwal hanya memakai pengajar yang dipilih di sini pada hari yang ditentukan dan tidak pernah melebihi batas sesinya. Setiap perubahan langsung tersimpan.</div>
+                <div class="card-sub">Pengajar yang dipilih di sini didahulukan pada hari yang ditentukan dan batas sesinya tidak pernah dilampaui. Setiap perubahan langsung tersimpan.</div>
                 <div class="card-sub" id="kotaPekan"></div>
               </div>
             </div>
@@ -958,6 +962,6 @@
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.29-20"></script>
+  <script src="app.js?v=2026.12.29-21"></script>
 </body>
 </html>
