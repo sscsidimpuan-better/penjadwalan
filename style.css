@@ -71,6 +71,8 @@ fieldset { border: none; min-width: 0; }
 .login-label { display: block; margin-bottom: 8px; }
 .login-ingat { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 28px; font-size: 15px; cursor: pointer; }
 .login-ingat input { width: 18px; height: 18px; accent-color: var(--teal); }
+.baris-centang { display: flex; align-items: flex-start; gap: 8px; min-height: 28px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.baris-centang input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--teal); }
 
 .input-ikon { display: flex; border: 1px solid var(--garis); border-radius: 6px; background: var(--white); overflow: hidden; }
 .input-ikon:focus-within { border-color: var(--teal); box-shadow: var(--fokus); }

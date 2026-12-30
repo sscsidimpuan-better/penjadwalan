@@ -1,7 +1,7 @@
 /* Penyusun Jadwal KBM SSC Padangsidimpuan. Tampilan di GitHub Pages, data dan mesin jadwal di Apps Script. */
 'use strict';
 
-const VERSI = '2026.12.30-22'; // Harus sama dengan APP_VERSION di Config.gs
+const VERSI = '2026.12.30-23'; // Harus sama dengan APP_VERSION di Config.gs
 const PENGATURAN = window.JADWAL_CONFIG || {};
 
 /** Pilihan tampilan di perangkat ini. */
@@ -739,7 +739,10 @@ function renderMatrix() {
   qs('#shortageCard').hidden = !kurang.length;
   const lokasiKurang = kurang.map(k => (kelasObj(k.kode_kelas) || {}).lokasi), diLuar = lokasiKurang.some(l => kotaLokasi(l) !== INDUK);
   qs('#shortageAksi').hidden = !DATA.master.aturan || DATA.master.aturan.tambahan === 'semua' || !(diLuar || lokasiKurang.some(izinLokasi));
-  qs('#btnLengkapi').hidden = !diLuar || bolehTambahan();
+  // Bila pengajar yang ditugaskan sudah sebanyak yang diperbolehkan, menambah pengajar bukan jalan keluarnya
+  const kotaKurang = lokasiKurang.map(kotaLokasi).filter((k, i, semua) => k !== INDUK && semua.indexOf(k) === i);
+  qs('#btnLengkapi').hidden = !diLuar || bolehTambahan() || kotaKurang.every(k => sudahPas(p, k));
+  if (kotaKurang.length && lokasiKurang.every(l => kotaLokasi(l) !== INDUK) && kotaKurang.every(k => sudahPas(p, k))) qs('#shortageAksi').hidden = true;
   qs('#shortageAksiTeks').textContent = (qs('#btnLengkapi').hidden ? '' : `Penugasan luar kota dapat dilengkapi sekali ini dengan pengajar lain yang berizin. Namanya dicatat di menu Luar Kota. `) +
     'Jika semua pengajar dipakai, izin yang belum ada otomatis diaktifkan.';
   // Kelas dengan sebab dan saran yang sama dijadikan satu baris
@@ -756,6 +759,12 @@ function renderMatrix() {
         (k.saran || []).length ? `<ul class="saran">${k.saran.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</div>
     </div>`;
   }).join('');
+}
+
+/** Benar bila tiap hari yang ada kelasnya di kota itu sudah mendapat pengajar sebanyak jumlah maksimalnya. */
+function sudahPas(p, kota) {
+  const r = (p.validasi.rencanaKota || []).find(x => x.kota === kota), hari = r ? HARI.filter(h => r.kelas[h] && r.jumlah[h]) : [];
+  return hari.length > 0 && hari.every(h => p.luarKota.filter(t => t.kota === kota && t.hari.includes(h)).length >= r.jumlah[h].maks);
 }
 
 /** ['A', 'B', 'C'] menjadi "A, B, dan C". */
@@ -982,6 +991,11 @@ function openSlotModal(tanggal, sesi, kodeKelas) {
   qs('#slotMapel').value = ada ? ada.kode_mapel : '';
   isiPilihanGuru(ada ? ada.inisial_pengajar : '');
   qs('#btnClearSlot').hidden = !ada;
+  // Hanya berlaku bila sesi lain di lokasi itu disusun otomatis. Jadwal yang seluruhnya diisi sendiri tidak ikut diubah
+  const lokasi = kelompokLokasi(kelas && kelas.lokasi);
+  qs('#slotSesuaikanBaris').hidden = !kelas || !p.jadwal.some(j => j.sumber === 'AUTO' && kelompokLokasi((kelasObj(j.kode_kelas) || {}).lokasi) === lokasi);
+  qs('#slotSesuaikan').checked = true;
+  qs('#slotSesuaikanTeks').textContent = `Sesuaikan sesi lain di ${lokasi} agar tidak ada yang bentrok atau kosong`;
 
   const alasan = p.validasi.conflictCellMap[kunciSlot(slot)] || [];
   qs('#slotConflictNote').textContent = alasan.length ? 'Bentrok: ' + alasan.join('; ') + '.' : '';
@@ -1038,7 +1052,8 @@ function isiPilihanGuru(terpilih) {
 function saveSlotModal(kosongkan) {
   const isi = Object.assign({ periode_minggu: APP_STATE.periodeAktif, kosongkan: kosongkan }, APP_STATE.slotDibuka, {
     kode_mapel: kosongkan ? '' : qs('#slotMapel').value,
-    inisial_pengajar: kosongkan ? '' : qs('#slotGuru').value
+    inisial_pengajar: kosongkan ? '' : qs('#slotGuru').value,
+    sesuaikan: !kosongkan && !qs('#slotSesuaikanBaris').hidden && qs('#slotSesuaikan').checked
   });
   if (!kosongkan && (!isi.kode_mapel || !isi.inisial_pengajar)) {
     qs('#slotConflictNote').textContent = 'Pilih mata pelajaran dan pengajarnya terlebih dahulu.';
@@ -1050,7 +1065,12 @@ function saveSlotModal(kosongkan) {
   const selesai = () => { slotDikirim = slotDikirim.filter(s => s !== isi); };
   ubah('apiSaveManualSlot', [isi], {
     tempat: 'matriks',
-    berhasil: res => { selesai(); terimaPekan(isi.periode_minggu, res); },
+    sibuk: isi.sesuaikan ? 'Menyesuaikan jadwal…' : '',
+    berhasil: res => {
+      selesai();
+      terimaPekan(isi.periode_minggu, res);
+      if (res.message) pesan('matriks', res.lengkap ? 'baik' : 'info', res.message);
+    },
     batal: selesai
   });
 }

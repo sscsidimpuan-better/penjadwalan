@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.30-22b" />
+  <link rel="stylesheet" href="style.css?v=2026.12.30-23" />
 </head>
 <body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
@@ -207,7 +207,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-exclamation-triangle-fill"/></svg> Sesi yang Belum Terjadwal</div>
-                <div class="card-sub">Ubah salah satu yang disarankan, lalu tekan Susun Otomatis lagi. Sesi juga dapat diisi secara manual dan isinya akan tetap dipertahankan.</div>
+                <div class="card-sub">Ubah salah satu yang disarankan, lalu tekan Susun Otomatis lagi. Sesi juga dapat diisi sendiri. Isinya dipertahankan, dan sesi lain di lokasi itu disesuaikan agar tidak ada yang kosong.</div>
               </div>
             </div>
             <div id="shortageAksi" class="aksi-kurang" hidden>
@@ -630,6 +630,10 @@
         <label class="field-label" for="slotGuru">Pengajar</label>
         <select id="slotGuru" class="select"></select>
       </div>
+      <div id="slotSesuaikanBaris" class="field-group" hidden>
+        <label class="baris-centang"><input type="checkbox" id="slotSesuaikan" checked /><span id="slotSesuaikanTeks"></span></label>
+        <p class="catatan muted">Isian manual, lokasi lain, dan pekan lain tidak berubah.</p>
+      </div>
       <p id="slotConflictNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
         <button class="btn btn-outline-danger" id="btnClearSlot">Kosongkan Sesi</button>
@@ -1001,6 +1005,6 @@
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.30-22b"></script>
+  <script src="app.js?v=2026.12.30-23"></script>
 </body>
 </html>
