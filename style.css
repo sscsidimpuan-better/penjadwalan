@@ -206,6 +206,7 @@ fieldset { border: none; min-width: 0; }
 .aksi-kurang { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; background: var(--cream, #FFF9E5); border-radius: 12px; }
 .aksi-kurang[hidden] { display: none; }
 .aksi-kurang > span { flex: 1 1 320px; }
+.aksi-kurang > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .baris-kurang { flex-wrap: wrap; }
 .baris-kurang > :last-child { flex: 1 1 320px; min-width: 0; }
 .saran-kelas { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -435,7 +436,11 @@ tr.dikirim td { background: #F4F9E0; }
 .rencana + .rencana { padding-top: 20px; border-top: 1px solid var(--garis); }
 .rencana-kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rencana-kepala > div { display: flex; gap: 8px; }
-.rencana-kepala h3 { font-size: 17px; color: var(--dark-green); }
+.rencana h3 { font-size: 17px; color: var(--dark-green); }
+.rencana-kepala > .rencana-judul { display: block; }
+.rencana-judul small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 13px; }
+.kota-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
+.catatan-batas { margin-bottom: 18px; padding: 10px 14px; border-radius: 10px; background: var(--hijau-muda); color: var(--dark-green); font-size: 14px; }
 .rencana-hari { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .rencana-hari.lebar { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .rencana-hari > div { padding: 10px 12px; border: 1px solid var(--garis); border-radius: 10px; }
@@ -713,6 +718,9 @@ tr.dikirim td { background: #F4F9E0; }
   #lkTable td:nth-child(1) strong { font-size: 18px; }
   #lkTable td:nth-child(3), #lkTable .kolom-aksi { grid-column: 1 / -1; }
   .pil-hari-baris { display: grid; grid-template-columns: repeat(var(--hari, 6), minmax(0, 1fr)); }
+  .rencana-kepala { flex-direction: column; align-items: stretch; gap: 10px; }
+  .rencana-kepala > div:last-child { display: grid; grid-template-columns: 1fr 1fr; }
+  .rencana-kepala .btn { padding-inline: 8px; }
   .kota-baris { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px 0; }
   .kota-baris .pil-hari-baris, .kota-batas { grid-column: 1 / -1; }
   .kota-baris .pil-hari-baris { grid-row: 2; }
@@ -729,6 +737,15 @@ tr.dikirim td { background: #F4F9E0; }
   #kelasTable td[colspan], #lkTable td[colspan] { grid-column: 1 / -1; }
 
   /* Tabel pengajar menjadi kartu, supaya tombol Edit selalu terlihat */
+  .tabel-lokasi, .tabel-lokasi tbody { display: block; }
+  .tabel-lokasi thead { display: none; }
+  .tabel-lokasi tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--garis); }
+  .tabel-lokasi tr:last-child { border-bottom: none; }
+  table.tabel-lokasi td { padding: 0; border: none; }
+  .tabel-lokasi td:nth-child(2) { grid-column: 1; }
+  .tabel-lokasi td:nth-child(3) { grid-column: 1 / -1; }
+  .tabel-lokasi .kolom-aksi { position: static; box-shadow: none; grid-column: 2; grid-row: 1 / 3; }
+  .tabel-lokasi td[colspan] { grid-column: 1 / -1; }
   .jadi-kartu, .jadi-kartu tbody { display: block; }
   .jadi-kartu thead { display: none; }
   .jadi-kartu tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; padding: 14px 0; border-bottom: 1px solid var(--garis); }

@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.29-21" />
+  <link rel="stylesheet" href="style.css?v=2026.12.30-22" />
 </head>
 <body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
@@ -103,7 +103,7 @@
             <svg class="ikon" aria-hidden="true"><use href="#i-speedometer2"/></svg><span class="teks-panjang">Ringkasan</span><span class="teks-pendek">Ringkasan</span>
           </button>
           <button class="nav-btn" data-menu="luarkota">
-            <svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg><span class="teks-panjang">Tugas Luar Kota</span><span class="teks-pendek">Luar Kota</span>
+            <svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg><span class="teks-panjang">Penugasan Luar Kota</span><span class="teks-pendek">Luar Kota</span>
           </button>
           <button class="nav-btn" data-menu="pengganti">
             <svg class="ikon" aria-hidden="true"><use href="#i-arrow-left-right"/></svg><span class="teks-panjang">Pengajar Pengganti</span><span class="teks-pendek">Pengganti</span>
@@ -210,8 +210,11 @@
               </div>
             </div>
             <div id="shortageAksi" class="aksi-kurang" hidden>
-              <span>Sesi di Sipirok, Panyabungan, dan SMAS NI juga dapat diisi pengajar yang belum berizin. Izinnya otomatis diaktifkan.</span>
-              <button class="btn btn-outline btn-sm" id="btnIsiSemua">Pakai semua pengajar</button>
+              <span id="shortageAksiTeks"></span>
+              <div>
+                <button class="btn btn-outline btn-sm" id="btnLengkapi">Lengkapi otomatis</button>
+                <button class="btn btn-outline btn-sm" id="btnIsiSemua">Pakai semua pengajar</button>
+              </div>
             </div>
             <div id="shortageList"></div>
           </div>
@@ -255,20 +258,26 @@
         <!-- 3. TUGAS LUAR KOTA -->
         <section id="panel-luarkota" class="menu-panel">
           <div class="pesan" data-pesan="luarkota" hidden></div>
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Pengajar ke Sipirok dan Panyabungan</div>
-                <div class="card-sub">Ringkasan untuk pekan ini. Nama, hari, dan batas sesi pengajar diatur di menu Pengajar.</div>
-              </div>
-              <button class="btn btn-outline btn-sm" data-bagian="kota">Atur di menu Pengajar</button>
-            </div>
-            <div id="rencanaKota" class="rencana-kota"></div>
+          <div class="baris-pil-lokasi baris-bagian" role="group" aria-label="Bagian menu Luar Kota">
+            <button class="tab-bagian" data-luar="tugas" aria-pressed="true">Penugasan</button>
+            <button class="tab-bagian" data-luar="hasil" aria-pressed="false">Hasil Pekan Ini</button>
+            <button class="tab-bagian" data-luar="lokasi" aria-pressed="false">Sekolah dan Lokasi</button>
           </div>
-          <div class="card">
+          <div class="card" data-isi="tugas">
             <div class="card-header">
               <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Tugas ke Nias</div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-people"/></svg> Pengajar yang Ditugaskan</div>
+                <div class="card-sub">Kelas di luar kota disusun dari pengajar yang ditugaskan di sini. Setiap perubahan langsung tersimpan.</div>
+                <div class="card-sub" id="kotaPekan"></div>
+              </div>
+            </div>
+            <p class="catatan-batas"><strong>Maksimal sesi per hari adalah banyaknya sesi, bukan nomor sesi.</strong> Pengajar dengan maksimal 1 sesi dapat ditempatkan di sesi 1, sesi 2, atau sesi 3, termasuk kelas malam.</p>
+            <div id="kotaPengajar" class="rencana-kota"></div>
+          </div>
+          <div class="card" data-isi="tugas" id="kartuTugasLain">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> <span id="judulTugasLain">Tugas ke Nias</span></div>
                 <div class="card-sub">Tekan hari untuk menambah atau melepasnya. Perubahan langsung tersimpan. Pada hari yang berwarna hijau, pengajar tidak dijadwalkan di tempat lain.</div>
               </div>
               <button class="btn btn-primary btn-sm" id="btnOpenAddLk"><svg class="ikon" aria-hidden="true"><use href="#i-plus-lg"/></svg> Tambah Tugas</button>
@@ -277,6 +286,32 @@
               <table class="data-table" id="lkTable">
                 <thead>
                   <tr><th>Pengajar</th><th>Kota</th><th>Hari Tugas</th><th>Aksi</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" data-isi="hasil" hidden>
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Sesi di Luar Kota</div>
+                <div class="card-sub">Materi dan jumlah sesi tiap pengajar pada jadwal pekan ini.</div>
+              </div>
+            </div>
+            <div id="rencanaKota" class="rencana-kota"></div>
+          </div>
+          <div class="card" data-isi="lokasi" hidden>
+            <div class="card-header">
+              <div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Sekolah dan Lokasi di Luar Kota</div>
+                <div class="card-sub">Nama sekolah dan kotanya dapat ditambah atau diubah. Jam sesi dan kelas di tiap sekolah diatur di <a href="#kurikulum">menu Kelas</a>.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnOpenAddLokasi"><svg class="ikon" aria-hidden="true"><use href="#i-plus-lg"/></svg> Tambah Sekolah</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table tabel-lokasi" id="lokasiTable">
+                <thead>
+                  <tr><th>Sekolah atau Lokasi</th><th>Kota</th><th>Kelas</th><th>Aksi</th></tr>
                 </thead>
                 <tbody></tbody>
               </table>
@@ -357,7 +392,6 @@
           <div class="pesan" data-pesan="pengajar" hidden></div>
           <div class="baris-pil-lokasi baris-bagian" role="group" aria-label="Bagian menu Pengajar">
             <button class="tab-bagian" data-bagian="data" aria-pressed="true">Data Pengajar</button>
-            <button class="tab-bagian" data-bagian="kota" aria-pressed="false">Ke Sipirok dan Panyabungan</button>
             <button class="tab-bagian" data-bagian="aturan" aria-pressed="false">Aturan Pengajar</button>
             <button class="tab-bagian" data-bagian="halangan" aria-pressed="false">Berhalangan <em id="jumlahHalangan" class="kuning" hidden></em></button>
           </div>
@@ -376,9 +410,9 @@
                     <th>Inisial</th>
                     <th>Nama Lengkap</th>
                     <th>Mata Pelajaran</th>
-                    <th>Sipirok</th>
-                    <th>Panyabungan</th>
-                    <th>Nias</th>
+                    <th data-izin-nama="bisa_sipirok">Sipirok</th>
+                    <th data-izin-nama="bisa_panyabungan">Panyabungan</th>
+                    <th data-izin-nama="bisa_nias">Nias</th>
                     <th>SMAS NI</th>
                     <th>Batas Sesi</th>
                     <th>Aksi</th>
@@ -387,16 +421,6 @@
                 <tbody></tbody>
               </table>
             </div>
-          </div>
-          <div class="card" data-isi="kota" hidden>
-            <div class="card-header">
-              <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-geo-alt"/></svg> Pengajar ke Sipirok dan Panyabungan</div>
-                <div class="card-sub">Pengajar yang dipilih di sini didahulukan pada hari yang ditentukan dan batas sesinya tidak pernah dilampaui. Setiap perubahan langsung tersimpan.</div>
-                <div class="card-sub" id="kotaPekan"></div>
-              </div>
-            </div>
-            <div id="kotaPengajar" class="rencana-kota"></div>
           </div>
           <div class="card" data-isi="aturan" hidden>
             <div class="card-header">
@@ -639,7 +663,7 @@
           <label class="pil-mapel"><input type="radio" name="tJamMode" id="tJamTertentu" /><span>Hari dan jam tertentu</span></label>
         </div>
         <div id="tJamBaris" class="isian-lanjutan">
-          <p class="catatan muted">Warna hijau berarti pengajar bisa mengajar. Tekan jam untuk mengubahnya. Tekan nama hari atau sesi untuk mengubah satu baris sekaligus. Di luar Padangsidimpuan, yang berlaku adalah nomor sesinya.</p>
+          <p class="catatan muted">Warna hijau berarti pengajar bisa mengajar. Tekan jam untuk mengubahnya. Tekan nama hari atau sesi untuk mengubah satu baris sekaligus. Jam ini hanya berlaku di Padangsidimpuan. Pada hari tugas luar kota, pengajar dapat ditempatkan di sesi mana pun.</p>
           <div id="tJam" class="jam-kelas"></div>
           <p id="tJamRingkas" class="catatan" role="status"></p>
         </div>
@@ -647,9 +671,9 @@
       <fieldset class="field-group">
         <legend class="field-label">Izin Lokasi</legend>
         <div class="pilihan-izin">
-          <label><input type="checkbox" id="tSipirok" /> Sipirok</label>
-          <label><input type="checkbox" id="tPanya" /> Panyabungan</label>
-          <label><input type="checkbox" id="tNias" /> Nias</label>
+          <label><input type="checkbox" id="tSipirok" /> <span data-izin-nama="bisa_sipirok">Sipirok</span></label>
+          <label><input type="checkbox" id="tPanya" /> <span data-izin-nama="bisa_panyabungan">Panyabungan</span></label>
+          <label><input type="checkbox" id="tNias" /> <span data-izin-nama="bisa_nias">Nias</span></label>
           <label><input type="checkbox" id="tNi" /> SMAS NI</label>
         </div>
         <label class="pilihan-aktif"><input type="checkbox" id="tDuaKota" /> <span>Boleh mengajar di lebih dari satu kota dalam sehari <span class="muted">(waktu perjalanan tidak dihitung sehingga jam mengajarnya perlu disesuaikan)</span></span></label>
@@ -675,20 +699,10 @@
           <input id="tMaxMinggu" type="number" class="input" min="1" max="18" inputmode="numeric" />
         </div>
       </div>
-      <div class="grid-2 rapat" id="tLuarBaris">
-        <div class="field-group" id="tMaxSipirokBaris">
-          <label class="field-label" for="tMaxSipirok">Batas Sesi per Hari di Sipirok</label>
-          <select id="tMaxSipirok" class="select"><option value="0">Sama dengan batas sesi per hari</option><option value="1">1 sesi</option><option value="2">2 sesi</option><option value="3">3 sesi</option></select>
-        </div>
-        <div class="field-group" id="tMaxPanyabunganBaris">
-          <label class="field-label" for="tMaxPanyabungan">Batas Sesi per Hari di Panyabungan</label>
-          <select id="tMaxPanyabungan" class="select"><option value="0">Sama dengan batas sesi per hari</option><option value="1">1 sesi</option><option value="2">2 sesi</option><option value="3">3 sesi</option></select>
-        </div>
-      </div>
       <div class="field-group" id="tUtamaBaris">
-        <label class="field-label" for="tUtama">Sesi per Hari yang Diutamakan di Sipirok dan Panyabungan</label>
+        <label class="field-label" for="tUtama">Sesi per Hari yang Diutamakan di Luar Kota</label>
         <select id="tUtama" class="select"><option value="0">Tidak diatur</option><option value="1">1 sesi</option><option value="2">2 sesi</option><option value="3">3 sesi</option></select>
-        <p class="catatan muted">Jumlah ini diutamakan saat jadwal disusun otomatis, tetapi boleh lebih agar tidak ada sesi yang kosong.</p>
+        <p class="catatan muted">Jumlah ini diutamakan saat jadwal disusun otomatis, tetapi boleh lebih agar tidak ada sesi yang kosong. Maksimal sesinya diatur di menu Luar Kota.</p>
       </div>
       <label class="pilihan-aktif" id="tAktifBaris"><input type="checkbox" id="tAktif" /> <span>Pengajar aktif <span class="muted">(jika dinonaktifkan, pengajar tidak dijadwalkan)</span></span></label>
       <p id="teacherNote" class="teks-merah catatan" role="alert"></p>
@@ -764,12 +778,12 @@
     </form>
   </div>
 
-  <!-- Dialog Pengajar ke Sipirok dan Panyabungan -->
+  <!-- Dialog Penugasan ke Satu Kota -->
   <div id="rencanaModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rencanaJudul">
     <form class="modal modal-lebar" id="rencanaForm" novalidate>
       <h3 class="modal-title" id="rencanaJudul"></h3>
       <p id="rencanaMeta" class="muted"></p>
-      <p class="catatan muted">Tekan hari keberangkatannya atau tekan nama pengajar untuk memilih semua harinya sekaligus. Kotak dengan garis putus-putus berarti pengajar tidak bisa mengajar, bertugas di kota lain, atau jumlah pengajar pada hari itu sudah penuh.
+      <p class="catatan muted">Tekan hari keberangkatannya atau tekan nama pengajar untuk memilih semua harinya sekaligus. Kotak dengan garis putus-putus berarti pengajar berhalangan, bertugas di kota lain, atau jumlah pengajar pada hari itu sudah penuh.
         <button type="button" class="tombol-teks" id="btnSalinRencana">Salin dari pekan lalu</button></p>
       <div id="rencanaIsi"></div>
       <p id="rencanaNote" class="catatan" role="status"></p>
@@ -780,7 +794,30 @@
     </form>
   </div>
 
-  <!-- Dialog Jumlah Pengajar ke Sipirok dan Panyabungan -->
+  <!-- Dialog Sekolah dan Lokasi di Luar Kota -->
+  <div id="lokasiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lokasiJudul">
+    <form class="modal" id="lokasiForm" novalidate>
+      <h3 class="modal-title" id="lokasiJudul"></h3>
+      <div class="field-group">
+        <label class="field-label" for="loNama">Nama Sekolah atau Lokasi</label>
+        <input id="loNama" class="input" maxlength="60" placeholder="Misalnya SMAN 1 Sipirok" autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="loKota">Kota</label>
+        <input id="loKota" class="input" maxlength="40" list="daftarKota" placeholder="Pilih atau ketik nama kota" autocomplete="off" />
+        <datalist id="daftarKota"></datalist>
+      </div>
+      <label class="pilihan-aktif" id="loAktifBaris"><input type="checkbox" id="loAktif" /> <span>Sekolah aktif <span class="muted">(jika dinonaktifkan, kelasnya tidak dijadwalkan)</span></span></label>
+      <p id="lokasiAkibat" class="catatan muted" role="status"></p>
+      <p id="lokasiNote" class="teks-merah catatan" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveLokasi">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dialog Jumlah Pengajar ke Satu Kota -->
   <div id="jumlahModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jumlahJudul">
     <form class="modal" id="jumlahForm" novalidate>
       <h3 class="modal-title" id="jumlahJudul"></h3>
@@ -962,6 +999,6 @@
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.29-21"></script>
+  <script src="app.js?v=2026.12.30-22"></script>
 </body>
 </html>
