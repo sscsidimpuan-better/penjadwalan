@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=2026.12.30-23" />
+  <link rel="stylesheet" href="style.css?v=2026.12.30-24" />
 </head>
 <body>
   <!-- Ikon: Bootstrap Icons (lisensi MIT) -->
@@ -132,7 +132,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div><strong>Jarak materi:</strong> minimal <span id="jarakMateri">4</span> hari</div>
+        <div><strong>Jarak materi:</strong> minimal <span id="jarakMateri">4 hari</span></div>
         <div><span class="contoh-merah"></span> Bentrok atau jadwal sama</div>
       </div>
     </nav>
@@ -146,14 +146,14 @@
         </div>
 
         <div class="page-head-aksi">
-          <div class="pekan" role="group" aria-label="Pekan yang ditampilkan">
-            <button class="pekan-geser" id="btnPekanLalu" aria-label="Pekan sebelumnya"><svg class="ikon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+          <div class="pekan" role="group" aria-label="Minggu yang ditampilkan">
+            <button class="pekan-geser" id="btnPekanLalu" aria-label="Minggu sebelumnya"><svg class="ikon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
             <label class="pekan-tanggal">
-              <span class="pekan-label">Pekan</span>
+              <span class="pekan-label">Tanggal</span>
               <span id="pekanTeks" class="pekan-teks"></span>
-              <input type="date" id="periodeInput" aria-label="Pilih tanggal dalam pekan yang ingin dibuka" />
+              <input type="date" id="periodeInput" aria-label="Pilih tanggal dalam minggu yang ingin dibuka" />
             </label>
-            <button class="pekan-geser" id="btnPekanDepan" aria-label="Pekan berikutnya"><svg class="ikon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            <button class="pekan-geser" id="btnPekanDepan" aria-label="Minggu berikutnya"><svg class="ikon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
           </div>
           <button class="btn btn-outline btn-ikon" id="btnMuat" title="Ambil data terbaru dari Google Sheets" aria-label="Muat ulang data"><svg class="ikon" aria-hidden="true"><use href="#i-arrow-clockwise"/></svg></button>
           <button class="btn btn-primary" id="btnGenerate"><svg class="ikon" aria-hidden="true"><use href="#i-magic"/></svg><span>Susun Otomatis</span></button>
@@ -171,7 +171,7 @@
             <p id="matriksBanner" class="ringkas" role="status"></p>
             <div class="alat-tombol">
               <div class="segmented" role="group" aria-label="Bentuk tampilan">
-                <button data-tampilan="pekan" aria-pressed="false">Sepekan</button>
+                <button data-tampilan="pekan" aria-pressed="false">Seminggu</button>
                 <button data-tampilan="hari" aria-pressed="false">Per hari</button>
               </div>
               <div class="segmented" role="group" aria-label="Isi yang ditampilkan">
@@ -179,8 +179,8 @@
                 <button id="modeSiswaBtn" data-mode="siswa" aria-pressed="false">Siswa</button>
               </div>
               <button class="btn btn-outline" id="btnPrintMatrix"><svg class="ikon" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak/PDF</span></button>
-              <button class="btn btn-outline" id="btnPngMatrix" title="Simpan jadwal sepekan sebagai gambar"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg><span>Unduh PNG</span></button>
-              <button class="btn btn-outline" id="btnSyncFromMatrix" title="Tampilkan jadwal pekan ini pada semua tab jadwal di Google Sheets"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg><span>Tampilkan di Google Sheets</span></button>
+              <button class="btn btn-outline" id="btnPngMatrix" title="Simpan jadwal seminggu sebagai gambar"><svg class="ikon" aria-hidden="true"><use href="#i-download"/></svg><span>Unduh PNG</span></button>
+              <button class="btn btn-outline" id="btnSyncFromMatrix" title="Tampilkan jadwal minggu ini pada semua tab jadwal di Google Sheets"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg><span>Tampilkan di Google Sheets</span></button>
             </div>
           </div>
 
@@ -188,6 +188,7 @@
           <p id="belumDiatur" class="catatan-lokasi no-print" hidden></p>
           <div id="rencanaKurang" class="catatan-lokasi no-print" hidden></div>
           <div id="catatanMateri" class="catatan-materi no-print" hidden></div>
+          <div id="mingguLalu" class="catatan-materi no-print" hidden></div>
 
           <div id="tabelLokasi"></div>
 
@@ -210,6 +211,7 @@
                 <div class="card-sub">Ubah salah satu yang disarankan, lalu tekan Susun Otomatis lagi. Sesi juga dapat diisi sendiri. Isinya dipertahankan, dan sesi lain di lokasi itu disesuaikan agar tidak ada yang kosong.</div>
               </div>
             </div>
+            <div id="izinkanAksi" class="aksi-kurang" hidden></div>
             <div id="shortageAksi" class="aksi-kurang" hidden>
               <span id="shortageAksiTeks"></span>
               <div>
@@ -230,8 +232,8 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-bar-chart"/></svg> Beban Mengajar Pekan Ini</div>
-                  <div class="card-sub">Jumlah sesi tiap pengajar dibandingkan dengan batas maksimal per pekan</div>
+                  <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-bar-chart"/></svg> Beban Mengajar Minggu Ini</div>
+                  <div class="card-sub">Jumlah sesi tiap pengajar dibandingkan dengan batas maksimal per minggu</div>
                 </div>
               </div>
               <div id="workloadChart"></div>
@@ -261,7 +263,7 @@
           <div class="pesan" data-pesan="luarkota" hidden></div>
           <div class="baris-pil-lokasi baris-bagian" role="group" aria-label="Bagian menu Luar Kota">
             <button class="tab-bagian" data-luar="tugas" aria-pressed="true">Penugasan</button>
-            <button class="tab-bagian" data-luar="hasil" aria-pressed="false">Hasil Pekan Ini</button>
+            <button class="tab-bagian" data-luar="hasil" aria-pressed="false">Hasil Minggu Ini</button>
             <button class="tab-bagian" data-luar="lokasi" aria-pressed="false">Sekolah dan Lokasi</button>
           </div>
           <div class="card" data-isi="tugas">
@@ -296,7 +298,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-journal-text"/></svg> Sesi di Luar Kota</div>
-                <div class="card-sub">Materi dan jumlah sesi tiap pengajar pada jadwal pekan ini.</div>
+                <div class="card-sub">Materi dan jumlah sesi tiap pengajar pada jadwal minggu ini.</div>
               </div>
             </div>
             <div id="rencanaKota" class="rencana-kota"></div>
@@ -554,11 +556,12 @@
         <!-- 8. ATURAN GENERATE -->
         <section id="panel-aturan" class="menu-panel">
           <div class="pesan" data-pesan="aturan" hidden></div>
+          <div id="lokasiAturan" class="baris-pil-lokasi baris-bagian" role="group" aria-label="Lokasi yang aturannya diatur"></div>
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-sliders"/></svg> Aturan untuk Kelas</div>
-                <div class="card-sub">Setiap perubahan langsung tersimpan dan dipakai pada penyusunan otomatis berikutnya.</div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-sliders"/></svg> <span id="aturanLokasi">Aturan untuk Kelas</span></div>
+                <div class="card-sub" id="aturanLokasiSub"></div>
               </div>
               <button class="btn btn-outline btn-sm" id="btnAturanBawaan">Kembalikan ke pengaturan awal</button>
             </div>
@@ -567,7 +570,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-list"/></svg> Urutan Aturan Kelas saat Jadwal Disusun Otomatis</div>
+                <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-list"/></svg> <span id="aturanUrutanLokasi">Urutan Aturan Kelas saat Jadwal Disusun Otomatis</span></div>
                 <div class="card-sub">Urutan ini mengikuti pilihan di atas. Urutan aturan pengajar ada di <a href="#pengajar" data-bagian="aturan">menu Pengajar</a>.</div>
               </div>
             </div>
@@ -584,7 +587,7 @@
               <div class="card-header">
                 <div>
                   <div class="card-title"><svg class="ikon" aria-hidden="true"><use href="#i-cloud-arrow-up"/></svg> Google Sheets, Unduhan, dan Cetakan</div>
-                  <div class="card-sub">Jadwal pekan ini ditampilkan pada tab jadwal siswa tiap lokasi dan tab <strong>JADWAL_PENGAJAR</strong>.</div>
+                  <div class="card-sub">Jadwal minggu ini ditampilkan pada tab jadwal siswa tiap lokasi dan tab <strong>JADWAL_PENGAJAR</strong>.</div>
                 </div>
               </div>
               <p class="muted" style="margin-bottom:12px;">
@@ -632,7 +635,7 @@
       </div>
       <div id="slotSesuaikanBaris" class="field-group" hidden>
         <label class="baris-centang"><input type="checkbox" id="slotSesuaikan" checked /><span id="slotSesuaikanTeks"></span></label>
-        <p class="catatan muted">Isian manual, lokasi lain, dan pekan lain tidak berubah.</p>
+        <p class="catatan muted">Isian manual, lokasi lain, dan minggu lain tidak berubah.</p>
       </div>
       <p id="slotConflictNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
@@ -701,7 +704,7 @@
           <select id="tMaxHari" class="select"><option>1</option><option>2</option><option>3</option></select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="tMaxMinggu">Batas Sesi per Pekan</label>
+          <label class="field-label" for="tMaxMinggu">Batas Sesi per Minggu</label>
           <input id="tMaxMinggu" type="number" class="input" min="1" max="18" inputmode="numeric" />
         </div>
       </div>
@@ -790,7 +793,7 @@
       <h3 class="modal-title" id="rencanaJudul"></h3>
       <p id="rencanaMeta" class="muted"></p>
       <p class="catatan muted">Tekan hari keberangkatannya atau tekan nama pengajar untuk memilih semua harinya sekaligus. Kotak dengan garis putus-putus berarti pengajar berhalangan, bertugas di kota lain, atau jumlah pengajar pada hari itu sudah penuh.
-        <button type="button" class="tombol-teks" id="btnSalinRencana">Salin dari pekan lalu</button></p>
+        <button type="button" class="tombol-teks" id="btnSalinRencana">Salin dari minggu sebelumnya</button></p>
       <div id="rencanaIsi"></div>
       <p id="rencanaNote" class="catatan" role="status"></p>
       <div class="modal-actions">
@@ -827,7 +830,7 @@
   <div id="jumlahModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jumlahJudul">
     <form class="modal" id="jumlahForm" novalidate>
       <h3 class="modal-title" id="jumlahJudul"></h3>
-      <p class="catatan muted">Jumlah ini berlaku untuk semua pekan. Jumlah maksimal hanya dipakai jika masih ada sesi yang kosong.</p>
+      <p class="catatan muted">Jumlah ini berlaku untuk semua minggu. Jumlah maksimal hanya dipakai jika masih ada sesi yang kosong.</p>
       <div id="jumlahIsi" class="jumlah-hari"></div>
       <p id="jumlahNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
@@ -842,14 +845,14 @@
     <form class="modal" id="komposisiForm" novalidate>
       <h3 class="modal-title" id="komposisiJudul">Komposisi Rumpun Materi</h3>
       <fieldset class="field-group">
-        <legend class="field-label">Banyaknya Materi dalam Sepekan</legend>
+        <legend class="field-label">Banyaknya Materi dalam Seminggu</legend>
         <div id="komposisiAngka" class="komposisi-angka"></div>
       </fieldset>
       <fieldset class="field-group">
         <legend class="field-label">Kelas yang Memakai Aturan Ini</legend>
         <div id="komposisiKelas" class="pilihan-kelas"></div>
       </fieldset>
-      <p class="catatan muted">Kelas yang dipilih masuk satu sesi per hari dan tiap materinya masuk sekali dalam sepekan.</p>
+      <p class="catatan muted">Kelas yang dipilih masuk satu sesi per hari dan tiap materinya masuk sekali dalam seminggu.</p>
       <p id="komposisiNote" class="teks-merah catatan" role="alert"></p>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline tutup-dialog">Batal</button>
@@ -880,7 +883,7 @@
           <select id="kRuangan" class="select"></select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="kSesi">Sesi per Pekan</label>
+          <label class="field-label" for="kSesi">Sesi per Minggu</label>
           <input id="kSesi" type="number" class="input" min="1" max="18" inputmode="numeric" />
         </div>
       </div>
@@ -1005,6 +1008,6 @@
 
   <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
   <script src="config.js"></script>
-  <script src="app.js?v=2026.12.30-23"></script>
+  <script src="app.js?v=2026.12.30-24"></script>
 </body>
 </html>
